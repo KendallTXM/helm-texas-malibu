@@ -1,0 +1,2427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HELM | Texas Malibu Demo</title>
+<style>
+:root{
+  color-scheme:dark;--bg:#07111f;--panel:rgba(19,36,60,.78);
+  --glass:rgba(255,255,255,.065);--line:rgba(255,255,255,.13);
+  --text:#f4f7fc;--muted:#a5b5ca;--blue:#729bff;--aqua:#54ded0;
+  --green:#64d9a4;--amber:#ffc56e;--red:#ff8193;--shadow:0 20px 60px #0003
+}
+body.light{
+  color-scheme:light;--bg:#edf3fa;--panel:rgba(255,255,255,.86);
+  --glass:rgba(255,255,255,.63);--line:rgba(22,52,90,.14);
+  --text:#172944;--muted:#61728b;--blue:#315fd1;--aqua:#087c78;
+  --green:#087a51;--amber:#9c5c00;--red:#b83d51;--shadow:0 18px 50px #27497810
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  background:radial-gradient(ellipse at 75% 0%,#356fe53d,transparent 43%),
+  radial-gradient(ellipse at 18% 85%,#13b8aa20,transparent 42%),var(--bg);
+  background-attachment:fixed
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{
+  cursor:pointer;padding:9px 13px;border:1px solid var(--line);
+  border-radius:12px;background:var(--glass);transition:.18s
+}
+button:hover{transform:translateY(-1px);background:#729bff20}
+button.primary{
+  color:#fff;border-color:#ffffff25;
+  background:linear-gradient(120deg,#437eec,#615fe3);font-weight:650
+}
+button.small{padding:6px 9px;font-size:12px}
+input,select,textarea{
+  width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line);
+  border-radius:11px;background:var(--glass);outline:none
+}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{min-height:75px;resize:vertical}
+option{background:var(--bg);color:var(--text)}
+h1,h2,h3,p{margin:0}
+h1{font-size:28px;letter-spacing:-.8px}
+h2{font-size:18px;letter-spacing:-.25px}
+h3{font-size:15px}
+small,.muted{color:var(--muted)}
+.glass{
+  background:var(--panel);border:1px solid var(--line);border-radius:22px;
+  backdrop-filter:blur(25px) saturate(145%);
+  -webkit-backdrop-filter:blur(25px) saturate(145%);
+  box-shadow:var(--shadow),inset 0 1px 0 #ffffff0b
+}
+.app{max-width:1750px;margin:auto;padding:20px;display:grid;grid-template-columns:225px minmax(0,1fr);gap:22px}
+.sidebar{position:sticky;top:20px;height:calc(100vh - 40px);padding:14px 11px;display:flex;flex-direction:column;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:8px 9px 20px}
+.brandmark{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:22px;background:linear-gradient(145deg,#4de0d0,#456bf2)}
+.brand b{font-size:21px;letter-spacing:3px}
+.brand small{display:block;font-size:9px;letter-spacing:1.5px}
+.navlabel{padding:15px 10px 5px;color:var(--muted);font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.nav{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border-color:transparent;background:transparent;color:var(--muted);padding:9px 10px;margin:2px 0}
+.navicon{width:19px;text-align:center;font-size:16px}
+.nav.active{color:var(--text);background:linear-gradient(100deg,#5c8fff35,#5c8fff10);border-color:#6d9aff37}
+.sidebarbottom{margin-top:auto;padding-top:16px}
+main{min-width:0}
+.topbar,.row{display:flex;align-items:center;justify-content:space-between;gap:11px;flex-wrap:wrap}
+.topbar{padding:7px 0 18px}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font-size:10px;letter-spacing:1px;color:var(--amber);background:#ffbd5018;padding:5px 8px;border-radius:8px}
+.head{margin:12px 0 19px}
+.head p{color:var(--muted);margin-top:4px}
+.grid{display:grid;gap:15px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{padding:18px;min-width:0}
+.label{color:var(--muted);font-size:12px}
+.metric{font-size:29px;letter-spacing:-.8px;font-weight:680;margin:6px 0}
+.two{grid-template-columns:1.2fr 1fr}
+.full{margin-top:15px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;color:var(--muted)}
+.summaryline{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.summaryline:last-child{border:0}
+.total{font-size:23px;font-weight:700;padding-top:13px;margin-top:10px;border-top:1px solid var(--line)}
+.notice{padding:12px 14px;border-radius:13px;background:#538cf21a;border:1px solid #538cf22b;color:var(--muted);font-size:12px;margin-top:13px}
+.badge{display:inline-block;padding:4px 8px;border-radius:8px;background:#6495ff18;color:var(--blue);font-size:11px;font-weight:650}
+.badge.green{color:var(--green);background:#4cd59b18}
+.badge.amber{color:var(--amber);background:#ffbd5018}
+.badge.red{color:var(--red);background:#ff627a18}
+.listrow{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.listrow:last-child{border:0}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;background:#6594ff25;color:var(--blue);font-weight:700}
+.grow{flex:1;min-width:0}
+table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;margin-top:12px}
+th,td{padding:11px 9px;border-bottom:1px solid var(--line)}
+th{font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);font-weight:550}
+.scroll{overflow:auto}
+.filters{padding:12px;display:flex;gap:9px;flex-wrap:wrap}
+.filters input{flex:1;min-width:170px}
+.inventory{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:15px;margin-top:15px}
+.boatcard{overflow:hidden}
+.boatart{height:155px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#65c9ff35,transparent 62%),linear-gradient(150deg,#5188ea16,#142b4b50)}
+.boatart svg{width:95%;max-height:145px}
+.boatbody{padding:15px}
+.price{font-size:23px;font-weight:680;margin:8px 0}
+.discountline{display:grid;grid-template-columns:minmax(150px,1.5fr) minmax(100px,1fr) minmax(100px,1fr) 35px;gap:7px;margin:8px 0;align-items:center}
+.discounthead{display:grid;grid-template-columns:minmax(150px,1.5fr) minmax(100px,1fr) minmax(100px,1fr) 35px;gap:7px;margin:8px 0 3px;color:var(--muted);font-size:11px}
+.inbox{display:grid;grid-template-columns:230px minmax(240px,1fr) 240px;min-height:490px;overflow:hidden}
+.inboxcol{padding:15px;border-right:1px solid var(--line);min-width:0}
+.inboxcol:last-child{border:0}
+.chatbody{height:300px;overflow:auto;padding:7px}
+.message{max-width:82%;padding:10px 12px;border-radius:15px;margin:9px 0;background:var(--glass);border:1px solid var(--line)}
+.message.out{margin-left:auto;background:#4a7fe638;border-color:#6a9aff35}
+.composer{display:flex;gap:8px;margin-top:9px}
+.composer input{flex:1}
+.board{display:grid;grid-template-columns:repeat(4,minmax(205px,1fr));gap:11px;overflow:auto}
+.column{padding:11px;border-radius:16px;background:var(--glass);min-height:250px;border:1px solid var(--line)}
+.taskcard{padding:12px;border-radius:13px;background:var(--panel);border:1px solid var(--line);margin:9px 0}
+.agreement{background:#fbfaf7;color:#17253a;border-radius:18px;overflow:hidden;box-shadow:0 20px 55px #0004}
+.hero{min-height:220px;padding:26px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(110deg,#071c36f5,#14395bdc 60%,#126e73ad)}
+.hero h1{font-size:32px;position:relative;z-index:1}
+.hero p{color:#d7e5f5;margin-top:7px;position:relative;z-index:1}
+.heroart{position:absolute;right:15px;bottom:-5px;width:44%;max-width:420px}
+.agreementbody{padding:21px}
+.agreementsection{padding:14px 0;border-bottom:1px solid #dce3ea}
+.agreementsection:last-child{border:0}
+.pricebox{background:#edf4f8;border-radius:14px;padding:13px}
+.swatch{display:inline-block;width:17px;height:17px;border:1px solid #777;border-radius:50%;vertical-align:middle;margin-right:5px}
+.drawer{position:fixed;z-index:20;right:15px;top:15px;bottom:15px;width:min(420px,calc(100vw - 30px));padding:18px;overflow:auto;transform:translateX(110%);transition:.25s}
+.drawer.open{transform:translateX(0)}
+.scrim{display:none;position:fixed;inset:0;background:#030a16a6;z-index:19;backdrop-filter:blur(3px)}
+.scrim.show{display:block}
+.modal{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:#020817aa;padding:18px}
+.modal.show{display:grid}
+.modalbox{width:min(680px,100%);max-height:90vh;overflow:auto;padding:20px}
+.toast{position:fixed;right:22px;bottom:22px;z-index:40;display:none;background:#16486a;color:#fff;border-radius:12px;padding:12px 16px}
+.hidden{display:none!important}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.inbox{grid-template-columns:200px 1fr}.inboxcol:last-child{display:none}}
+@media(max-width:760px){
+ .app{display:block;padding:10px}.sidebar{position:static;height:auto;display:flex;flex-direction:row;overflow:auto;align-items:center;padding:7px}
+ .brand{padding:5px 8px}.brand small,.navlabel{display:none}.brandmark{display:none}.brand b{font-size:15px}
+ .nav{width:auto;white-space:nowrap;padding:8px}.sidebarbottom{display:flex;margin:0;padding:0}
+ .two{grid-template-columns:1fr}.fields{grid-template-columns:1fr}
+ .inbox{grid-template-columns:1fr}.inboxcol:first-child,.inboxcol:last-child{display:none}
+ .heroart{opacity:.45;width:58%}
+}
+@media(max-width:600px){
+ .discountline,.discounthead{grid-template-columns:1fr 1fr}
+ .discountline button{grid-column:2}
+}
+@media(max-width:480px){.stats{gap:8px}.metric{font-size:21px}.card{padding:13px}h1{font-size:24px}}
+@media print{
+ body{background:#fff;color:#17253a}
+ .app,.drawer,.scrim,.modal,.toast{display:none!important}
+ #printArea{display:block!important;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar glass">
+    <div class="brand"><div class="brandmark">◈</div><div><b>HELM</b><small>TEXAS MALIBU</small></div></div>
+    <div class="navlabel">Workspace</div>
+    <button class="nav active" data-page="dashboard" onclick="go('dashboard')"><span class="navicon">▦</span>Dashboard</button>
+    <button class="nav" data-page="inbox" onclick="go('inbox')"><span class="navicon">✉</span>Communications <span class="badge">3</span></button>
+    <button class="nav" data-page="boards" onclick="go('boards')"><span class="navicon">▥</span>Boards</button>
+    <div class="navlabel">Sales</div>
+    <button class="nav" data-page="customers" onclick="go('customers')"><span class="navicon">◎</span>Leads & Customers</button>
+    <button class="nav" data-page="inventory" onclick="go('inventory')"><span class="navicon">◇</span>Inventory</button>
+    <button class="nav" data-page="deal" onclick="go('deal')"><span class="navicon">＋</span>Deal Builder</button>
+    <button class="nav" data-page="agreement" onclick="go('agreement')"><span class="navicon">✦</span>Agreement Preview</button>
+    <div class="navlabel">Operations</div>
+    <button class="nav" data-page="import" onclick="go('import')"><span class="navicon">⚓</span>Boat Import Review</button>
+    <div class="sidebarbottom"><small>HELM · DEMO ENVIRONMENT</small></div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div class="actions"><strong>Texas Malibu · Central Texas</strong><span class="tag">DEMO</span></div>
+      <div class="actions">
+        <label class="muted" for="theme">Appearance</label>
+        <select id="theme" style="width:auto" onchange="setTheme(this.value)">
+          <option value="dark">Dark</option><option value="light">Light</option>
+        </select>
+        <select id="role" style="width:auto" onchange="setRole(this.value)">
+          <option value="manager">Sales Manager</option>
+          <option value="austin">Austin Parker · Salesperson</option>
+        </select>
+      </div>
+    </header>
+    <div id="content"></div>
+    <p class="muted" style="text-align:center;font-size:10px;padding:16px">Fictional demo data · No live dealership integrations</p>
+  </main>
+</div>
+<div id="scrim" class="scrim" onclick="closeDrawer()"></div>
+<aside id="drawer" class="drawer glass"></aside>
+<div id="modal" class="modal" onclick="if(event.target.id==='modal')closeModal()"><div id="modalbody" class="modalbox glass"></div></div>
+<div id="toast" class="toast"></div>
+<div id="printArea" class="hidden"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cash=n=>Number(n||0).toLocaleString("en-US",{style:"currency",currency:"USD",minimumFractionDigits:2});
+const shortCash=n=>Number(n||0).toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const staff=[
+ {id:"austin",name:"Austin Parker",units:6,revenue:1125000},
+ {id:"madison",name:"Madison Ellis",units:5,revenue:925000},
+ {id:"tyler",name:"Tyler Brooks",units:4,revenue:680000},
+ {id:"blake",name:"Blake Carter",units:3,revenue:450000}
+];
+const boats=[
+ {id:0,stock:"MB2723",brand:"Malibu",year:2027,model:"Wakesetter 23 LSV",color:"Nassau Blue Metallic / Ebony",price:282662,cost:240000,paint:"#187da8",status:"Available",age:19,options:["Malibu Monsoon M6Di","Surf Gate with Malibu Surfband","Power Wedge III","Premium Sound System","CS Gen II Surf Bimini"]},
+ {id:1,stock:"AX27245",brand:"Axis",year:2027,model:"A245",color:"Ebony / Arctic White",price:170403,cost:145000,paint:"#263344",status:"Available",age:31,options:["Malibu Monsoon M6Di","Surf Gate with Axis Surfband","Power Wedge III","Stereo Option Pack 3","Tandem Axle Trailer"]},
+ {id:2,stock:"MB2725",brand:"Malibu",year:2027,model:"Wakesetter 25 LSV",color:"Graphite / White",price:234995,cost:199500,paint:"#728396",status:"On Hold",age:42,options:["Monsoon engine","Surf Gate","Power Wedge III","Bimini"]},
+ {id:3,stock:"AX27235",brand:"Axis",year:2027,model:"T235",color:"Vapor Blue / White",price:129995,cost:110000,paint:"#68bcd0",status:"Available",age:63,options:["Monsoon engine","Axis Surfband","Board racks","Bimini"]}
+];
+const seed={
+ customers:[
+  {id:1,name:"James Mitchell",email:"james@example.com",phone:"(512) 555-0142",city:"Austin, TX",rep:"austin",stage:"Negotiating",boat:0,source:"Website",note:"Loved the demo. Interested in trade value; prefers text. Wife would like to see colors."},
+  {id:2,name:"Sarah Bennett",email:"sarah@example.com",phone:"(512) 555-0188",city:"Lakeway, TX",rep:"madison",stage:"Demo",boat:1,source:"Referral",note:"Interested in a family surf boat. Asked about a Saturday demo."},
+  {id:3,name:"Ryan Anderson",email:"ryan@example.com",phone:"(512) 555-0159",city:"Round Rock, TX",rep:"austin",stage:"New",boat:3,source:"Boat Trader",note:"Website inquiry. Follow up about T235 availability."},
+  {id:4,name:"Elizabeth Morgan",email:"liz@example.com",phone:"(512) 555-0116",city:"Austin, TX",rep:"tyler",stage:"Quoted",boat:2,source:"Walk-in",note:"Reviewing two configurations."}
+ ],
+ messages:[
+  {customer:1,from:"customer",time:"10:42 AM",text:"Can you send me numbers on the white and blue one as well?"},
+  {customer:1,from:"staff",time:"10:46 AM",text:"Absolutely. I'll put together a comparison for you."},
+  {customer:2,from:"customer",time:"9:18 AM",text:"Saturday morning works for us. Thank you!"},
+  {customer:3,from:"customer",time:"8:52 AM",text:"Do you have the T235 available to demo?"}
+ ],
+ notes:[
+  {customer:1,author:"Austin Parker",time:"Yesterday · 3:42 PM",text:"Customer loved the demo. Wants to discuss options with his wife."}
+ ]
+};
+let data;
+try{data=JSON.parse(localStorage.getItem("helm-demo-v05"))||JSON.parse(JSON.stringify(seed))}
+catch{data=JSON.parse(JSON.stringify(seed))}
+let page="dashboard",role="manager",currentChat=1;
+let deal={
+ customer:1,boat:0,price:282662,fees:525,trade:0,payoff:0,deposit:0,
+ discounts:[
+  {label:"Texas Malibu promotional discount",amount:5000,rebate:0},
+  {label:"Showroom event discount",amount:2500,rebate:0}
+ ],
+ taxCategory:"texas",taxRate:6.25,taxBase:275162,overrideRate:null,overrideReason:"",
+ taxReviewed:false,county:"Travis",vitRate:0.135,vitBase:240000
+};
+function persist(){try{localStorage.setItem("helm-demo-v05",JSON.stringify(data))}catch{}}
+function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2600)}
+function customer(id){return data.customers.find(c=>c.id===Number(id))}
+function employeeName(id){return staff.find(s=>s.id===id)?.name||"Unassigned"}
+function visibleCustomers(){return data.customers.filter(c=>role==="manager"||c.rep===role)}
+function boatGraphic(color){return `<svg viewBox="0 0 420 180" role="img" aria-label="Illustrative boat graphic">
+<ellipse cx="210" cy="151" rx="160" ry="9" fill="#51c4ee" opacity=".24"/>
+<path d="M48 99 119 88 267 85 371 98 346 129q-92 22-247 8-37-3-51-38Z" fill="${color}" stroke="#d7e8f4" stroke-width="2"/>
+<path d="M53 104q150 17 310 0l-8 12q-160 19-290 2z" fill="#152b44" opacity=".8"/>
+<path d="M102 90 131 69h78l26 22z" fill="#dce8f2"/><path d="m115 87 22-14h25v14zm55-14h35l19 14h-54z" fill="#31516e"/>
+<path d="m201 87 27-48h54l29 52m-91-4 26-43h28l27 45" stroke="#d9e5f0" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M222 38h75" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+<path d="M23 158q65-9 131 0t132 0 111 0" stroke="#79d7ed" opacity=".6" fill="none"/></svg>`}
+function head(title,sub,action=""){return `<div class="head row"><div><h1>${title}</h1><p>${sub}</p></div><div class="actions">${action}</div></div>`}
+function stat(label,value,sub){return `<section class="glass card"><div class="label">${label}</div><div class="metric">${value}</div><small>${sub}</small></section>`}
+function go(p){page=p;document.querySelectorAll(".nav[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===p));render()}
+function setTheme(value){document.body.classList.toggle("light",value==="light")}
+function setRole(value){role=value;render();toast("Demo view changed")}
+function render(){
+ if(page==="dashboard")$("content").innerHTML=dashboardPage();
+ if(page==="customers")$("content").innerHTML=customersPage();
+ if(page==="inventory"){$("content").innerHTML=inventoryPage();filterInventory()}
+ if(page==="inbox")$("content").innerHTML=inboxPage();
+ if(page==="boards")$("content").innerHTML=boardsPage();
+ if(page==="deal"){$("content").innerHTML=dealPage();updateDeal()}
+ if(page==="agreement")$("content").innerHTML=agreementPage();
+ if(page==="import")$("content").innerHTML=importPage()
+}
+function dashboardPage(){
+ const mine=visibleCustomers(),units=role==="manager"?18:staff.find(s=>s.id===role).units;
+ const revenue=role==="manager"?3180000:staff.find(s=>s.id===role).revenue;
+ return head(role==="manager"?"Good morning.":"Good morning, Austin.","Your Central Texas sales overview.",`<button onclick="newLead()">＋ New Lead</button><button class="primary" onclick="go('deal')">＋ Build Deal</button>`)
+ +`<div class="grid stats">${stat("Sales · MTD",shortCash(revenue),"Illustrative demo data")}${stat("Units Sold",role==="manager"?"18 / 25":units+" / 8","Monthly goal")}${stat(role==="manager"?"Estimated Gross":"Open Quotes",role==="manager"?shortCash(482650):"4","Illustrative sample")}${stat("Active Leads",mine.filter(c=>!["Won","Lost"].includes(c.stage)).length,mine.filter(c=>c.stage==="New").length+" new leads")}</div>
+ <div class="grid two full">
+ <section class="glass card"><div class="row"><h2>Sales Performance</h2><span class="badge">Month to date</span></div>
+ <svg viewBox="0 0 500 175" style="width:100%;height:175px;margin-top:12px">
+ ${[35,75,115,155].map(y=>`<line x1="20" x2="480" y1="${y}" y2="${y}" stroke="currentColor" opacity=".1" stroke-dasharray="4 5"/>`).join("")}
+ <path d="M20 150 C75 145 85 124 130 130 S200 83 245 98 S315 65 350 70 S420 29 480 34" fill="none" stroke="#669bff" stroke-width="4" stroke-linecap="round"/>
+ <circle cx="480" cy="34" r="6" fill="#5ce0d2"/></svg><small>Illustrative performance chart</small></section>
+ <section class="glass card"><h2>${role==="manager"?"Team Leaderboard":"My Pipeline"}</h2>
+ ${role==="manager"?staff.map(s=>`<div class="listrow"><div class="avatar">${s.name.split(" ").map(x=>x[0]).join("")}</div><div class="grow"><strong>${s.name}</strong><br><small>${shortCash(s.revenue)}</small></div><strong>${s.units} units</strong></div>`):
+ ["New","Contacted","Qualified","Demo","Quoted","Negotiating"].map(s=>`<div class="summaryline"><span>${s}</span><strong>${mine.filter(c=>c.stage===s).length}</strong></div>`).join("")}
+ </section></div>
+ <div class="grid two full">
+ <section class="glass card"><div class="row"><h2>Requires Attention</h2><button class="small" onclick="go('boards')">View board →</button></div>
+ <div class="listrow"><span class="badge red">3</span><span>New leads awaiting first contact</span></div>
+ <div class="listrow"><span class="badge amber">2</span><span>Delivery preparation risks</span></div>
+ <div class="listrow"><span class="badge amber">4</span><span>Discount or trade approvals</span></div>
+ <div class="listrow"><span class="badge">6</span><span>Customer follow-ups due</span></div></section>
+ <section class="glass card"><div class="row"><h2>Communication Health</h2><button class="small" onclick="go('inbox')">Open inbox →</button></div>
+ <div class="summaryline"><span>Unanswered sample texts</span><strong>3</strong></div>
+ <div class="summaryline"><span>New leads today</span><strong>4</strong></div>
+ <div class="summaryline"><span>Average response time</span><strong>8 min</strong></div>
+ <div class="summaryline"><span>Overdue follow-ups</span><strong>6</strong></div></section></div>
+ <section class="glass card full"><div class="row"><h2>Recent Opportunities</h2><button class="small" onclick="go('customers')">All customers →</button></div>
+ ${mine.slice(0,4).map(c=>`<div class="listrow" onclick="openCustomer(${c.id})" style="cursor:pointer"><div class="avatar">${c.name.split(" ").map(x=>x[0]).join("")}</div><div class="grow"><strong>${esc(c.name)}</strong><br><small>${esc(boats[c.boat].model)} · ${employeeName(c.rep)}</small></div><span class="badge">${esc(c.stage)}</span></div>`).join("")}</section>
+ <div class="grid stats full">${stat("Available Inventory",boats.filter(b=>b.status==="Available").length,"Malibu & Axis")}${stat("Sales → Service","5","Sample requests in progress")}${stat("Website Photo Review","2","Demo placeholders")}${stat("Open Quotes","8","Illustrative demo count")}</div>
+ <div class="notice">All dashboard figures are sample data and do not represent Texas Malibu’s live performance.</div>`
+}
+function customersPage(){
+ const list=visibleCustomers();
+ return head("Leads & Customers","Customer relationships, opportunities, and follow-up.",`<button class="primary" onclick="newLead()">＋ New Lead</button>`)
+ +`<div class="grid stats">${stat("Visible Opportunities",list.length,"Demo records")}${stat("New",list.filter(c=>c.stage==="New").length,"Awaiting contact")}${stat("Demos",list.filter(c=>c.stage==="Demo").length,"Demo stage")}${stat("Negotiating",list.filter(c=>c.stage==="Negotiating").length,"Active deals")}</div>
+ <section class="glass card full"><div class="row"><h2>Customer Pipeline</h2><input style="max-width:240px" placeholder="Search customers..." oninput="filterCustomers(this.value)"></div><div id="customerTable">${customerTable(list)}</div></section>`
+}
+function customerTable(list){
+ return `<div class="scroll"><table><thead><tr><th>Customer</th><th>Interested in</th><th>Owner</th><th>Stage</th><th>Source</th><th></th></tr></thead><tbody>${list.map(c=>`<tr>
+ <td><strong>${esc(c.name)}</strong><br><small>${esc(c.email)}</small></td><td>${esc(boats[c.boat].model)}</td>
+ <td>${employeeName(c.rep)}</td><td><select style="width:145px" onchange="changeStage(${c.id},this.value)">${["New","Contacted","Qualified","Demo","Quoted","Negotiating","Won","Lost"].map(s=>`<option ${c.stage===s?"selected":""}>${s}</option>`).join("")}</select></td>
+ <td>${esc(c.source)}</td><td><button class="small" onclick="openCustomer(${c.id})">Preview</button></td></tr>`).join("")}</tbody></table></div>`
+}
+function filterCustomers(q){$("customerTable").innerHTML=customerTable(visibleCustomers().filter(c=>(c.name+c.email+boats[c.boat].model).toLowerCase().includes(q.toLowerCase())))}
+function changeStage(id,value){const c=customer(id);if(c){c.stage=value;persist();render();toast("Opportunity stage updated")}}
+function inventoryPage(){
+ return head("Inventory","Browse sample Malibu and Axis inventory.",`<button class="primary" onclick="go('import')">＋ Boat Import Review</button>`)
+ +`<div class="glass filters"><input id="invSearch" placeholder="Search model, stock number, or color" oninput="filterInventory()"><select id="invBrand" style="width:auto" onchange="filterInventory()"><option value="">All brands</option><option>Malibu</option><option>Axis</option></select><select id="invStatus" style="width:auto" onchange="filterInventory()"><option value="">All statuses</option><option>Available</option><option>On Hold</option></select></div><div id="invGrid" class="inventory"></div>`
+}
+function filterInventory(){
+ const q=($("invSearch")?.value||"").toLowerCase(),brand=$("invBrand")?.value||"",status=$("invStatus")?.value||"";
+ const list=boats.filter(b=>(b.model+b.stock+b.color).toLowerCase().includes(q)&&(!brand||b.brand===brand)&&(!status||b.status===status));
+ $("invGrid").innerHTML=list.map(b=>`<article class="glass boatcard"><div class="boatart">${boatGraphic(b.paint)}</div><div class="boatbody"><small>${b.brand} · ${b.year} · ${b.stock} · ${b.age} days</small><h2>${esc(b.model)}</h2><p class="muted">${esc(b.color)} · ${b.status}</p><div class="price">${shortCash(b.price)}</div><div class="actions"><button onclick="openBoat(${b.id})">Details</button><button class="primary" onclick="startDeal(${b.id})">Build Deal</button></div></div></article>`).join("")||`<section class="glass card">No matching boats.</section>`
+}
+function openBoat(id){
+ const b=boats[id];
+ $("modalbody").innerHTML=`<div class="row"><h2>${b.year} ${b.brand} ${esc(b.model)}</h2><button onclick="closeModal()">✕</button></div>
+ <div class="boatart" style="margin:14px 0;border-radius:14px">${boatGraphic(b.paint)}</div>
+ <div class="summaryline"><span>Stock</span><strong>${b.stock}</strong></div>
+ <div class="summaryline"><span>Colors</span><strong>${esc(b.color)}</strong></div>
+ <div class="summaryline"><span>Status</span><strong>${b.status}</strong></div>
+ <div class="summaryline"><span>Demo price</span><strong>${cash(b.price)}</strong></div>
+ <h3 style="margin-top:14px">Sample equipment</h3><p class="muted">${b.options.map(esc).join(" · ")}</p>
+ <button class="primary" style="margin-top:13px" onclick="closeModal();startDeal(${id})">Build Deal</button>
+ <div class="notice">Illustrative graphic and sample inventory information.</div>`;
+ $("modal").classList.add("show")
+}
+function startDeal(id){
+ deal.boat=id;deal.price=boats[id].price;
+ deal.taxBase=Math.max(0,deal.price-deal.discounts.reduce((n,d)=>n+(Number(d.amount)||0)+(Number(d.rebate)||0),0));
+ go("deal")
+}
+function inboxPage(){
+ const list=visibleCustomers(),selected=customer(currentChat)||list[0]||data.customers[0];
+ return head("Communications","Simulated customer messaging. No real messages are sent.",`<span class="badge amber">DEMO ONLY</span>`)
+ +`<section class="glass inbox">
+ <div class="inboxcol"><div class="row"><h2>Conversations</h2><span class="badge">${data.messages.length}</span></div><input style="margin:10px 0" placeholder="Search conversations..." oninput="filterInbox(this.value)">
+ <div id="conversationList">${list.map(c=>`<div class="listrow conversation" data-search="${esc((c.name+" "+c.email).toLowerCase())}" onclick="currentChat=${c.id};go('inbox')" style="cursor:pointer"><div class="avatar">${c.name.split(" ").map(x=>x[0]).join("")}</div><div class="grow"><strong>${esc(c.name)}</strong><br><small>${esc(data.messages.find(m=>m.customer===c.id)?.text||"No sample messages")}</small></div></div>`).join("")}</div></div>
+ <div class="inboxcol"><div class="row"><div><h2>${esc(selected.name)}</h2><small>SMS · ${esc(selected.phone)}</small></div><button class="small" onclick="openCustomer(${selected.id})">Customer preview</button></div>
+ <div class="chatbody">${data.messages.filter(m=>m.customer===selected.id).map(m=>`<div class="message ${m.from==="staff"?"out":""}"><small>${m.from==="staff"?"Texas Malibu":"Customer"} · ${esc(m.time)}</small><br>${esc(m.text)}</div>`).join("")||`<p class="muted">No sample messages yet.</p>`}</div>
+ <form class="composer" onsubmit="sendMessage(event,${selected.id})"><input id="messageText" placeholder="Write a sample message..." required><button class="primary">Send</button></form>
+ <div class="notice">Adds a local demo message only. SMS/MMS is not connected.</div></div>
+ <div class="inboxcol"><small>CUSTOMER SNAPSHOT</small><div style="margin:12px 0"><div class="avatar">${selected.name.split(" ").map(x=>x[0]).join("")}</div><h2 style="margin-top:9px">${esc(selected.name)}</h2><p class="muted">${esc(selected.city)}</p></div><span class="badge">${esc(selected.stage)}</span><div class="summaryline"><span>Interested in</span><strong>${esc(boats[selected.boat].model)}</strong></div><div class="summaryline"><span>Owner</span><strong>${employeeName(selected.rep)}</strong></div><p class="muted" style="margin:12px 0">${esc(selected.note)}</p><button onclick="openCustomer(${selected.id})">Open customer profile</button></div></section>`
+}
+function filterInbox(q){document.querySelectorAll(".conversation").forEach(e=>e.style.display=e.dataset.search.includes(q.toLowerCase())?"flex":"none")}
+function sendMessage(e,id){
+ e.preventDefault();const text=$("messageText").value.trim();if(!text)return;
+ data.messages.push({customer:id,from:"staff",time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),text});
+ persist();go("inbox");toast("Demo message added; nothing was sent")
+}
+function boardsPage(){
+ const columns=["Requested","Acknowledged","In Progress","Quality Check"];
+ const cards=[
+  {boat:0,cust:1,status:"Requested",task:"Sold boat preparation",due:"Today",check:"0 / 6"},
+  {boat:1,cust:2,status:"Acknowledged",task:"Demo preparation",due:"Friday",check:"1 / 4"},
+  {boat:2,cust:4,status:"In Progress",task:"Delivery preparation",due:"Saturday",check:"4 / 7"},
+  {boat:3,cust:3,status:"Quality Check",task:"Inventory inspection",due:"Today",check:"5 / 6"}
+ ];
+ return head("HELM Boards","Dealership-aware workflow preview for sales and service.",`<button class="primary" onclick="toast('Demo request created')">＋ New Request</button>`)
+ +`<div class="row full" style="margin-bottom:12px"><div class="actions"><span class="badge">Sales → Service</span><span class="badge">Sold Boat Prep</span><span class="badge">Demo Prep</span></div><span class="badge amber">SAMPLE BOARD</span></div>
+ <section class="board">${columns.map(col=>`<div class="column"><div class="row"><strong>${col}</strong><span class="badge">${cards.filter(c=>c.status===col).length}</span></div>${cards.filter(c=>c.status===col).map(c=>`<article class="taskcard"><div class="row"><span class="badge ${c.due==="Today"?"amber":""}">${c.due}</span><button class="small" onclick="openCustomer(${c.cust})">Customer</button></div><h3 style="margin-top:10px">${boats[c.boat].year} ${boats[c.boat].brand} ${esc(boats[c.boat].model)}</h3><p class="muted">${boats[c.boat].stock} · ${c.task}</p><div class="summaryline"><span>Customer</span><strong>${esc(customer(c.cust)?.name||"Sample")}</strong></div><div class="summaryline"><span>Checklist</span><strong>${c.check}</strong></div><select onchange="toast('Demo status changed to '+this.value)">${columns.map(x=>`<option ${x===col?"selected":""}>${x}</option>`).join("")}</select></article>`).join("")}<button class="small" onclick="toast('Demo request created')">＋ Add request</button></div>`).join("")}</section>
+ <div class="notice">A production request could inherit customer, boat, deal, and delivery details automatically. This board is not connected to service operations.</div>`
+}
+function dealPage(){
+ const options=visibleCustomers().length?visibleCustomers():data.customers;
+ return head("Deal Builder","Discount and rebate fields stay active while you type. Each line is itemized.",`<button onclick="go('agreement')">Agreement Preview →</button>`)
+ +`<div class="grid two">
+ <section class="glass card">
+ <h2>Customer & Boat</h2>
+ <div class="fields" style="margin:13px 0">
+  <div class="field"><label>Customer</label><select id="dealCustomer" onchange="updateDeal()">${options.map(c=>`<option value="${c.id}" ${c.id===deal.customer?"selected":""}>${esc(c.name)}</option>`).join("")}</select></div>
+  <div class="field"><label>Inventory unit</label><select id="dealBoat" onchange="changeDealBoat()">${boats.map(b=>`<option value="${b.id}" ${b.id===deal.boat?"selected":""}>${b.stock} · ${esc(b.model)}</option>`).join("")}</select></div>
+  <div class="field"><label>Boat and options price</label><input id="dealPrice" type="number" step=".01" value="${deal.price}" oninput="updateDeal()"></div>
+  <div class="field"><label>Other fees (placeholder)</label><input id="dealFees" type="number" step=".01" value="${deal.fees}" oninput="updateDeal()"></div>
+  <div class="field"><label>Trade allowance</label><input id="dealTrade" type="number" step=".01" value="${deal.trade}" oninput="updateDeal()"></div>
+  <div class="field"><label>Trade payoff</label><input id="dealPayoff" type="number" step=".01" value="${deal.payoff}" oninput="updateDeal()"></div>
+  <div class="field"><label>Deposit</label><input id="dealDeposit" type="number" step=".01" value="${deal.deposit}" oninput="updateDeal()"></div>
+ </div>
+ <div class="row" style="margin-top:16px"><h2>Discounts & Rebates</h2><button class="small" onclick="addDiscount()">＋ Add line</button></div>
+ <p class="muted" style="font-size:12px;margin-top:5px">Each line can include a discount, a rebate, or both. Both reduce the estimated deal balance.</p>
+ <div class="discounthead"><span>Description</span><span>Discount ($)</span><span>Rebate ($)</span><span></span></div>
+ <div id="discountLines">${discountMarkup()}</div>
+ <h2 style="margin-top:22px">Sales-tax treatment</h2>
+ <div class="field" style="margin-top:10px"><label>Transaction category</label>
+ <select id="taxCategory" onchange="taxCategoryChanged()">
+ <option value="texas" ${deal.taxCategory==="texas"?"selected":""}>Texas taxable sale · demo default</option>
+ <option value="dealer" ${deal.taxCategory==="dealer"?"selected":""}>Dealer-to-dealer resale · review required</option>
+ <option value="outstate" ${deal.taxCategory==="outstate"?"selected":""}>Out-of-state transaction · review required</option>
+ <option value="other" ${deal.taxCategory==="other"?"selected":""}>Other claimed exemption · review required</option>
+ </select></div>
+ <div class="fields" style="margin-top:11px">
+  <div class="field"><label>Sales-tax rate (%)</label><input id="taxRate" type="number" step=".001" value="${deal.taxRate}" oninput="updateDeal()"></div>
+  <div class="field"><label>Taxable base ($) · verify</label><input id="taxBase" type="number" step=".01" value="${deal.taxBase}" oninput="updateDeal()"></div>
+  <div class="field"><label>Tax-rate override (%) · optional</label><input id="overrideRate" type="number" step=".001" value="${deal.overrideRate??""}" placeholder="Leave blank for selected rate" oninput="updateDeal()"></div>
+  <div class="field"><label>Override or claimed-exemption reason</label><input id="overrideReason" value="${esc(deal.overrideReason)}" placeholder="Required for review" oninput="updateDeal()"></div>
+ </div>
+ <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px"><input id="taxReviewed" type="checkbox" style="width:auto;margin-top:4px" ${deal.taxReviewed?"checked":""} onchange="updateDeal()"><span>I confirm tax treatment has been reviewed and required documents are on file.</span></label>
+ <div id="taxNotice" class="notice"></div>
+ <h2 style="margin-top:22px">VIT reference · internal only</h2>
+ <div class="fields" style="margin-top:10px">
+  <div class="field"><label>County</label><select id="vitCounty" onchange="updateDeal()">${["Travis","Williamson","Hays","Other / enter rate"].map(c=>`<option ${deal.county===c?"selected":""}>${c}</option>`).join("")}</select></div>
+  <div class="field"><label>VIT rate (%) · unverified</label><input id="vitRate" type="number" step=".001" value="${deal.vitRate}" oninput="updateDeal()"></div>
+  <div class="field"><label>VIT reference base ($) · verify</label><input id="vitBase" type="number" step=".01" value="${deal.vitBase}" oninput="updateDeal()"></div>
+ </div>
+ <div class="notice">The 0.135% Travis example came from the sample agreement and is unverified. VIT is not added to the customer balance. Verify rate, base, and treatment with your accounting/tax adviser.</div>
+ </section>
+ <section class="glass card"><div class="row"><h2>Deal Summary</h2><span class="badge amber">DEMO</span></div><div id="dealSummary"></div></section>
+ </div>`
+}
+function discountMarkup(){
+ return deal.discounts.map((d,i)=>`<div class="discountline" data-discount-row="${i}">
+ <input class="discount-label" aria-label="Discount or rebate description" placeholder="Description" value="${esc(d.label)}">
+ <input class="discount-amount" aria-label="Discount amount" type="number" min="0" step=".01" placeholder="0.00" value="${Number(d.amount)||0}">
+ <input class="rebate-amount" aria-label="Rebate amount" type="number" min="0" step=".01" placeholder="0.00" value="${Number(d.rebate)||0}">
+ <button class="remove-discount" type="button" aria-label="Remove line">×</button>
+ </div>`).join("")
+}
+function readDiscountRows(){
+ deal.discounts=[...document.querySelectorAll("[data-discount-row]")].map(row=>({
+  label:row.querySelector(".discount-label").value,
+  amount:Number(row.querySelector(".discount-amount").value)||0,
+  rebate:Number(row.querySelector(".rebate-amount").value)||0
+ }))
+}
+function addDiscount(){
+ readDiscountRows();
+ deal.discounts.push({label:"",amount:0,rebate:0});
+ const host=$("discountLines");
+ const wrap=document.createElement("div");
+ wrap.innerHTML=discountMarkup();
+ host.innerHTML=wrap.innerHTML;
+ updateDeal();
+ const inputs=host.querySelectorAll(".discount-label");
+ if(inputs.length)inputs[inputs.length-1].focus()
+}
+function removeDiscount(button){
+ readDiscountRows();
+ const row=button.closest("[data-discount-row]");
+ const index=Number(row.dataset.discountRow);
+ deal.discounts.splice(index,1);
+ $("discountLines").innerHTML=discountMarkup();
+ updateDeal()
+}
+function changeDealBoat(){
+ deal.boat=Number($("dealBoat").value);
+ deal.price=boats[deal.boat].price;
+ deal.taxBase=Math.max(0,deal.price-dealReductionTotal());
+ render()
+}
+function dealReductionTotal(){
+ return deal.discounts.reduce((n,d)=>n+(Number(d.amount)||0)+(Number(d.rebate)||0),0)
+}
+function taxCategoryChanged(){deal.taxCategory=$("taxCategory").value;updateDeal()}
+function updateDeal(){
+ if(!$("dealPrice"))return;
+ deal.customer=Number($("dealCustomer").value);
+ deal.boat=Number($("dealBoat").value);
+ deal.price=Number($("dealPrice").value)||0;
+ deal.fees=Number($("dealFees").value)||0;
+ deal.trade=Number($("dealTrade").value)||0;
+ deal.payoff=Number($("dealPayoff").value)||0;
+ deal.deposit=Number($("dealDeposit").value)||0;
+ deal.taxCategory=$("taxCategory").value;
+ deal.taxRate=Number($("taxRate").value)||0;
+ deal.taxBase=Number($("taxBase").value)||0;
+ deal.overrideRate=$("overrideRate").value===""?null:Number($("overrideRate").value);
+ deal.overrideReason=$("overrideReason").value;
+ deal.taxReviewed=$("taxReviewed").checked;
+ deal.county=$("vitCounty").value;
+ deal.vitRate=Number($("vitRate").value)||0;
+ deal.vitBase=Number($("vitBase").value)||0;
+
+ /* Read the current discount inputs, but do not rebuild them.
+    This preserves keyboard focus while the user types. */
+ readDiscountRows();
+
+ const reductions=dealReductionTotal();
+ const claimedExemption=deal.taxCategory!=="texas";
+ const selectedRate=deal.overrideRate===null?deal.taxRate:deal.overrideRate;
+ const estimatedTax=claimedExemption?0:deal.taxBase*selectedRate/100;
+ const vitEstimate=deal.vitBase*deal.vitRate/100;
+ const balance=deal.price-reductions+deal.fees+estimatedTax-deal.trade+deal.payoff-deal.deposit;
+ const needsReason=(claimedExemption||deal.overrideRate!==null)&&!deal.overrideReason.trim();
+ let warning="";
+ if(claimedExemption)warning="Selected category is not proof of exemption. Verify transaction facts, delivery/destination, and required documents.";
+ if(deal.overrideRate!==null)warning+=(warning?" ":"")+"A tax-rate override was entered; document the reason and obtain authorized review.";
+ if(needsReason)warning+=" A reason is required.";
+ if(!deal.taxReviewed)warning+=(warning?" ":"")+"Tax treatment is not marked reviewed.";
+ $("taxNotice").textContent=warning||"Demo estimate only. Verify the taxable base and applicable rules.";
+
+ const c=customer(deal.customer)||data.customers[0],b=boats[deal.boat];
+ const discountLines=deal.discounts.map(d=>
+  `${d.amount?`<div class="summaryline"><span>${esc(d.label||"Discount")}</span><strong style="color:var(--green)">−${cash(d.amount)}</strong></div>`:""}
+   ${d.rebate?`<div class="summaryline"><span>${esc(d.label||"Rebate")} · rebate</span><strong style="color:var(--green)">−${cash(d.rebate)}</strong></div>`:""}`
+ ).join("");
+ const estimatedGross=b.price-b.cost-reductions;
+ $("dealSummary").innerHTML=`<div style="margin:12px 0"><strong>${esc(c.name)}</strong><br><small>${b.year} ${b.brand} ${esc(b.model)} · ${b.stock}</small></div>
+ <div class="summaryline"><span>Boat and options</span><strong>${cash(deal.price)}</strong></div>
+ ${discountLines}
+ <div class="summaryline"><span>Tax category</span><strong>${claimedExemption?"Review required":"Texas taxable · demo"}</strong></div>
+ <div class="summaryline"><span>Estimated sales tax</span><strong>${cash(estimatedTax)}</strong></div>
+ <div class="summaryline"><span>Fees · placeholder</span><strong>${cash(deal.fees)}</strong></div>
+ <div class="summaryline"><span>Trade allowance</span><strong>−${cash(deal.trade)}</strong></div>
+ <div class="summaryline"><span>Trade payoff</span><strong>${cash(deal.payoff)}</strong></div>
+ <div class="summaryline"><span>Deposit</span><strong>−${cash(deal.deposit)}</strong></div>
+ <div class="total">Estimated balance<br>${cash(balance)}</div>
+ ${role==="manager"?`<div class="notice">Illustrative internal gross estimate: ${cash(estimatedGross)}. It assumes discounts and rebates reduce proceeds; it does not account for possible manufacturer reimbursement or other costs.</div>`:""}
+ <div class="notice"><strong>Internal VIT estimate — excluded from customer balance</strong><br>${esc(deal.county)}: ${deal.vitRate}% × ${cash(deal.vitBase)} = ${cash(vitEstimate)}. Unverified example only.</div>
+ <div class="notice">Taxable base is entered separately. This demo does not decide whether a rebate changes the taxable base.</div>
+ <div class="actions" style="margin-top:14px"><button class="primary" onclick="go('agreement')">Preview Agreement</button><button onclick="toast('Demo quote saved in this browser')">Save Demo Quote</button></div>`
+}
+function agreementPage(){
+ const b=boats[deal.boat],c=customer(deal.customer)||data.customers[0];
+ const reductions=dealReductionTotal();
+ const taxable=deal.taxCategory==="texas";
+ const rate=deal.overrideRate===null?deal.taxRate:deal.overrideRate;
+ const tax=taxable?deal.taxBase*rate/100:0;
+ const balance=deal.price-reductions+deal.fees+tax-deal.trade+deal.payoff-deal.deposit;
+ const priceLines=deal.discounts.map(d=>`
+  ${d.amount?`<div class="summaryline"><span>${esc(d.label||"Discount")}</span><strong style="color:#087a51">−${cash(d.amount)}</strong></div>`:""}
+  ${d.rebate?`<div class="summaryline"><span>${esc(d.label||"Rebate")} · rebate</span><strong style="color:#087a51">−${cash(d.rebate)}</strong></div>`:""}
+ `).join("");
+ return head("Agreement Preview","Vibrant customer-facing concept with separately itemized discounts and rebates.",`<button onclick="go('deal')">← Edit Deal</button><button class="primary" onclick="printAgreement()">Print Preview</button>`)
+ +`<div class="agreement"><div class="hero"><div style="font-size:11px;letter-spacing:2px;position:relative;z-index:1">TEXAS MALIBU · YOUR NEXT ADVENTURE</div>
+ <h1 style="margin-top:15px">${b.year} ${b.brand}<br>${esc(b.model)}</h1><p>Configured for ${esc(c.name)} · ${esc(b.color)}</p><div class="heroart">${boatGraphic(b.paint)}</div></div>
+ <div class="agreementbody">
+ <div class="agreementsection row"><div><small>PREPARED FOR</small><h3>${esc(c.name)}</h3><span>${esc(c.city)} · ${esc(c.email)}</span></div><div><small>INVENTORY UNIT</small><h3>${b.stock}</h3><span>${b.year} ${b.brand} ${esc(b.model)}</span></div></div>
+ <div class="agreementsection"><h3>Your selected colors</h3><p style="margin-top:9px"><span class="swatch" style="background:#167ca9"></span>Nassau Blue Metallic <span class="swatch" style="background:#252a30;margin-left:14px"></span>Ebony <span class="swatch" style="background:#9ba2aa;margin-left:14px"></span>Graphite</p><small>Illustrative swatches; confirm against the approved manufacturer build.</small></div>
+ <div class="agreementsection"><h3>Selected equipment</h3><p style="margin-top:8px">${b.options.map(esc).join(" · ")}</p></div>
+ <div class="agreementsection"><h3>Purchase summary</h3><div class="pricebox">
+ <div class="summaryline"><span>Boat and options</span><strong>${cash(deal.price)}</strong></div>${priceLines}
+ <div class="summaryline"><span>Estimated sales tax · demo</span><strong>${cash(tax)}</strong></div>
+ <div class="summaryline"><span>Other fees · placeholder</span><strong>${cash(deal.fees)}</strong></div>
+ <div class="summaryline"><span>Trade allowance</span><strong>−${cash(deal.trade)}</strong></div>
+ <div class="summaryline"><span>Trade payoff</span><strong>${cash(deal.payoff)}</strong></div>
+ <div class="summaryline"><span>Deposit</span><strong>−${cash(deal.deposit)}</strong></div>
+ <div class="total">Estimated balance due<br>${cash(balance)}</div></div></div>
+ <div class="agreementsection row"><div><strong>Buyer signature</strong><br><br>_____________________________<br><small>Name / Date</small></div><div><strong>Texas Malibu representative</strong><br><br>_____________________________<br><small>Name / Date</small></div></div>
+ <small>Demonstration preview—not a purchase agreement. Verify configuration, pricing, tax treatment, fees, terms, disclosures, and legal language before customer use.</small>
+ </div></div>
+ <div class="notice">VIT is excluded from the customer balance. The graphic is illustrative and not a manufacturer-approved image.</div>`
+}
+function printAgreement(){
+ const element=document.querySelector(".agreement");
+ $("printArea").innerHTML=element?element.outerHTML:"";
+ $("printArea").classList.remove("hidden");
+ window.print();
+ $("printArea").classList.add("hidden")
+}
+function importPage(){
+ return head("Boat Import Review","Concept based on the Malibu 2027 23 LSV and Axis 2027 A245 details shared.")
+ +`<div class="grid two">
+ <section class="glass card"><h2>Sample Malibu import</h2><p class="muted" style="margin:7px 0 14px">2027 Wakesetter 23 LSV · Quote 260702-68213</p>
+ <div class="summaryline"><span>Hull ID</span><strong>MB2S21121627</strong></div><div class="summaryline"><span>Boat total</span><strong>${cash(181383)}</strong></div><div class="summaryline"><span>Option total</span><strong>${cash(95929)}</strong></div><div class="summaryline"><span>Freight / dealer prep</span><strong>${cash(6000)}</strong></div><div class="summaryline"><span>Displayed total</span><strong>${cash(283312)}</strong></div>
+ <div class="notice">Total reconciles arithmetically. Confirm option-to-price associations against the original sheet.</div></section>
+ <section class="glass card"><h2>Sample Axis import</h2><p class="muted" style="margin:7px 0 14px">2027 A245 · Quote 260702-68183</p>
+ <div class="summaryline"><span>Hull ID</span><strong>AWRC20891627</strong></div><div class="summaryline"><span>Boat total</span><strong>${cash(117799)}</strong></div><div class="summaryline"><span>Option total</span><strong>${cash(46604)}</strong></div><div class="summaryline"><span>Freight / dealer prep</span><strong>${cash(6000)}</strong></div><div class="summaryline"><span>Displayed total</span><strong>${cash(170403)}</strong></div>
+ <div class="notice">Total reconciles arithmetically. Checkbox marks and option pricing need source-layout review.</div></section></div>
+ <section class="glass card full"><div class="row"><h2>Import safeguards</h2><span class="badge amber">REVIEW REQUIRED</span></div>
+ ${["Retain original manufacturer document","Match by stock or order identifier","Flag duplicate freight/prep instead of double-counting","Flag unclear selections","Compare extracted and printed totals","Keep MSRP separate from dealer cost","Require human approval before publishing"].map(x=>`<div class="listrow"><span class="badge green">✓</span><span>${x}</span></div>`).join("")}
+ <div class="notice">Mock review screen only. This local demo does not connect to SharePoint or read uploaded files.</div></section>`
+}
+function openCustomer(id){
+ const c=customer(id);if(!c)return;
+ $("drawer").innerHTML=`<div class="row"><span class="badge">${esc(c.stage)}</span><button onclick="closeDrawer()">✕</button></div>
+ <div class="row" style="justify-content:flex-start;margin:16px 0"><div class="avatar" style="width:49px;height:49px">${c.name.split(" ").map(x=>x[0]).join("")}</div><div><h2>${esc(c.name)}</h2><small>${esc(c.city)} · ${employeeName(c.rep)}</small></div></div>
+ <div class="actions"><button onclick="toast('Calling is not connected')">Call</button><button onclick="currentChat=${c.id};closeDrawer();go('inbox')">Text</button><button onclick="toast('Outlook is not connected')">Email</button></div>
+ <div class="summaryline"><span>Phone</span><strong>${esc(c.phone)}</strong></div><div class="summaryline"><span>Email</span><strong>${esc(c.email)}</strong></div>
+ <section class="glass card full"><small>CURRENT INTEREST</small><h3 style="margin-top:7px">${boats[c.boat].year} ${boats[c.boat].brand} ${esc(boats[c.boat].model)}</h3><p class="muted">${boats[c.boat].stock} · ${cash(boats[c.boat].price)}</p><button class="primary" style="margin-top:11px" onclick="deal.customer=${c.id};startDeal(${c.boat});closeDrawer()">Build Deal</button></section>
+ <section class="glass card full"><h3>Customer note</h3><p style="margin-top:8px">${esc(c.note||"No pinned note yet.")}</p><textarea id="noteText" placeholder="Add an internal note..."></textarea><button class="primary" style="margin-top:8px" onclick="saveNote(${c.id})">Save Note</button></section>
+ <section class="glass card full"><h3>Activity</h3>${data.notes.filter(n=>n.customer===c.id).map(n=>`<div class="listrow"><span>📝</span><div><strong>${esc(n.author)}</strong><br><small>${esc(n.time)}</small><p>${esc(n.text)}</p></div></div>`).join("")||`<p class="muted" style="margin-top:10px">No additional notes.</p>`}
+ ${data.messages.filter(m=>m.customer===c.id).slice(-4).reverse().map(m=>`<div class="listrow"><span>💬</span><div><strong>${m.from==="staff"?"Message sent":"Incoming message"}</strong><br><small>${esc(m.time)} · ${esc(m.text)}</small></div></div>`).join("")}</section>`;
+ $("drawer").classList.add("open");$("scrim").classList.add("show")
+}
+function saveNote(id){
+ const text=$("noteText").value.trim();if(!text)return toast("Enter a note first");
+ const c=customer(id);c.note=text;
+ data.notes.unshift({customer:id,author:role==="manager"?"Sales Manager":"Austin Parker",time:"Just now",text});
+ persist();openCustomer(id);toast("Demo note saved")
+}
+function closeDrawer(){$("drawer").classList.remove("open");$("scrim").classList.remove("show")}
+function newLead(){
+ $("modalbody").innerHTML=`<div class="row"><h2>Create Sample Lead</h2><button onclick="closeModal()">✕</button></div>
+ <form onsubmit="createLead(event)"><div class="fields" style="margin:15px 0">
+ <div class="field"><label>Customer name</label><input id="leadName" required placeholder="Fictional customer"></div>
+ <div class="field"><label>Email</label><input id="leadEmail" placeholder="name@example.com"></div>
+ <div class="field"><label>Boat of interest</label><select id="leadBoat">${boats.map(b=>`<option value="${b.id}">${b.brand} ${esc(b.model)}</option>`).join("")}</select></div>
+ <div class="field"><label>Lead source</label><select id="leadSource"><option>Website</option><option>Referral</option><option>Walk-in</option><option>Boat Trader</option><option>Phone</option></select></div></div>
+ <div class="notice">Use fictional information in this local demo.</div><button class="primary" style="margin-top:12px">Save Demo Lead</button></form>`;
+ $("modal").classList.add("show")
+}
+function createLead(e){
+ e.preventDefault();const id=Math.max(...data.customers.map(c=>c.id))+1;
+ data.customers.unshift({id,name:$("leadName").value,email:$("leadEmail").value||"demo@example.com",phone:"(512) 555-0100",city:"Central Texas",rep:role==="manager"?"austin":role,stage:"New",boat:Number($("leadBoat").value),source:$("leadSource").value,note:""});
+ persist();closeModal();go("customers");toast("Sample lead created")
+}
+function closeModal(){$("modal").classList.remove("show")}
+render();
+</script>
+
+<!-- HELM v0.6 — Additive Inventory Management Upgrade -->
+
+<style>
+.h6-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px;
+}
+.h6-tabs{
+ display:flex;
+ gap:7px;
+ overflow:auto;
+ margin:18px 0;
+ padding-bottom:8px;
+}
+.h6-tabs button{
+ white-space:nowrap;
+}
+.h6-tabs .selected{
+ color:white;
+ background:linear-gradient(120deg,#447fee,#635be1);
+}
+.h6-photo{
+ height:205px;
+ position:relative;
+ overflow:hidden;
+ display:grid;
+ place-items:center;
+ background:
+ radial-gradient(ellipse at 50% 95%,#47bbd637,transparent 70%),
+ linear-gradient(145deg,#3763a525,#10294b70);
+}
+.h6-photo img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ position:absolute;
+ inset:0;
+}
+.h6-photo svg{
+ width:95%;
+ max-height:185px;
+}
+.h6-feature{
+ padding:18px;
+ border-radius:17px;
+ background:linear-gradient(120deg,#497dfa20,#39d5c317);
+ border:1px solid var(--line);
+}
+.h6-feature strong{
+ display:block;
+ font-size:24px;
+ margin-top:5px;
+}
+.h6-top{
+ position:absolute;
+ top:13px;
+ left:13px;
+ right:13px;
+ z-index:2;
+ display:flex;
+ justify-content:space-between;
+ gap:8px;
+}
+.h6-chip{
+ color:white;
+ background:#071528b8;
+ border:1px solid #ffffff26;
+ padding:5px 10px;
+ border-radius:20px;
+ font-size:11px;
+ backdrop-filter:blur(15px);
+}
+.h6-section{
+ margin-top:20px;
+ padding-top:16px;
+ border-top:1px solid var(--line);
+}
+.h6-section h3{margin-bottom:12px}
+.h6-right{text-align:right}
+.h6-green{color:var(--green)}
+.h6-red{color:var(--red)}
+.h6-gallery{
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(105px,1fr));
+ gap:10px;
+ margin:14px 0;
+}
+.h6-gallery img{
+ width:100%;
+ height:85px;
+ object-fit:cover;
+ border-radius:11px;
+ border:1px solid var(--line);
+ cursor:pointer;
+}
+.h6-gallery button{width:100%;margin-top:4px}
+.h6-wide{
+ width:min(1050px,100%)!important;
+}
+.h6-large{
+ min-height:145px;
+ font-family:monospace;
+ font-size:12px;
+}
+.h6-stat{
+ padding:16px;
+ border-radius:15px;
+ border:1px solid var(--line);
+ background:var(--glass);
+}
+.h6-stat b{
+ display:block;
+ font-size:21px;
+ margin-top:5px;
+}
+.h6-filters select{width:auto}
+.h6-gallery-main{
+ height:320px;
+ border-radius:15px;
+}
+.h6-gallery-main img{
+ object-fit:contain;
+ background:#07111f;
+}
+.h6-action{
+ display:flex;
+ gap:7px;
+ margin-top:14px;
+}
+.h6-action button{flex:1}
+.h6-review{
+ font-size:11px;
+ color:var(--amber);
+}
+@media(max-width:700px){
+ .h6-grid{grid-template-columns:1fr}
+ .h6-gallery-main{height:235px}
+}
+</style>
+
+<script>
+(()=>{
+"use strict";
+
+const KEY="helm-inventory-v06";
+const clone=x=>JSON.parse(JSON.stringify(x));
+const el=id=>document.getElementById(id);
+const manager=()=>role==="manager";
+const money=n=>cash(Number(n)||0);
+const num=n=>{
+ const v=Number(String(n??"").replace(/[$,\s]/g,""));
+ return Number.isFinite(v)?v:0;
+};
+const round=n=>Math.round((n+Number.EPSILON)*100)/100;
+const demoStocks=boats.map(b=>b.stock);
+
+let activeUnit=0;
+let activeTab="Overview";
+let photoIndex=0;
+let galleryOnly=false;
+
+const inventoryStatuses=[
+ "Available",
+ "On Hold",
+ "On Order",
+ "In Production",
+ "In Transit",
+ "Received",
+ "In Prep",
+ "Demo",
+ "Deposit Received",
+ "Sold",
+ "Delivered"
+];
+
+const serviceTypes=[
+ "Internal Inventory",
+ "Customer Pay",
+ "Manufacturer Warranty",
+ "Dealer Goodwill",
+ "Sales We Owe"
+];
+
+const serviceStatuses=[
+ "Pending",
+ "Approved",
+ "In Progress",
+ "Completed",
+ "Posted",
+ "Cancelled"
+];
+
+const defaultFinancials=()=>({
+ invoice:null,
+ freight:0,
+ prep:0,
+ rigging:0,
+ accessories:0,
+ other:0,
+ credits:0,
+ minimum:0
+});
+
+function normalize(b,index){
+ b.id=index;
+ b.msrp=b.msrp??(
+  b.stock==="MB2723"?283312:
+  b.stock==="AX27245"?170403:null
+ );
+ b.price=b.price??0;
+ b.paint=b.paint||"#327fa2";
+ b.status=b.status||"Available";
+ b.color=b.color||"Not specified";
+ b.location=b.location||"Central Texas";
+ b.condition=b.condition||"New";
+ b.age=b.age??0;
+ b.received=b.received||"";
+ b.hin=b.hin||"";
+ b.engineSerial=b.engineSerial||"";
+ b.trailerVin=b.trailerVin||"";
+ b.engine=b.engine||"";
+ b.orderNumber=b.orderNumber||"";
+ b.storage=b.storage||"";
+ b.website=b.website||"";
+ b.options=Array.isArray(b.options)?b.options:[];
+ b.photos=Array.isArray(b.photos)?b.photos:[];
+ b.tickets=Array.isArray(b.tickets)?b.tickets:[];
+ b.demo=b.demo??demoStocks.includes(b.stock);
+
+ if(!b.financials){
+  b.financials=defaultFinancials();
+
+  if(b.demo&&Number.isFinite(b.cost)){
+   b.financials.invoice=b.cost;
+  }
+ }
+
+ b.financials={
+  ...defaultFinancials(),
+  ...b.financials
+ };
+
+ return b;
+}
+
+try{
+ const saved=JSON.parse(localStorage.getItem(KEY));
+
+ if(Array.isArray(saved)&&saved.length>=4){
+  boats.splice(0,boats.length,...saved);
+ }
+}catch(e){}
+
+boats.forEach(normalize);
+
+function ticketCost(t){
+ return round(
+  num(t.labor)+num(t.parts)+
+  num(t.sublet)+num(t.misc)
+ );
+}
+
+function posted(b){
+ return round(b.tickets
+ .filter(t=>
+  t.type==="Internal Inventory"&&
+  t.status==="Posted"
+ )
+ .reduce((sum,t)=>sum+ticketCost(t),0));
+}
+
+function pending(b){
+ return round(b.tickets
+ .filter(t=>
+  t.type==="Internal Inventory"&&
+  !["Posted","Cancelled"].includes(t.status)
+ )
+ .reduce((sum,t)=>sum+ticketCost(t),0));
+}
+
+function adjusted(b){
+ const f=b.financials;
+
+ if(f.invoice===null||f.invoice===""){
+  return null;
+ }
+
+ return round(
+  num(f.invoice)+
+  num(f.freight)+
+  num(f.prep)+
+  num(f.rigging)+
+  num(f.accessories)+
+  num(f.other)+
+  posted(b)-
+  num(f.credits)
+ );
+}
+
+function refreshCosts(){
+ boats.forEach(b=>{
+  const cost=adjusted(b);
+  b.cost=cost===null?null:cost;
+ });
+}
+
+function persistInventory(){
+ refreshCosts();
+
+ try{
+  localStorage.setItem(KEY,JSON.stringify(boats));
+  return true;
+ }catch(e){
+  toast("Browser storage full. Export inventory before closing.");
+  return false;
+ }
+}
+
+refreshCosts();
+
+function savedMessage(text){
+ if(persistInventory())toast(text);
+}
+
+function input(label,id,value="",type="text"){
+ return `
+ <div class="field">
+ <label for="${id}">${esc(label)}</label>
+ <input id="${id}"
+ type="${type}"
+ ${type==="number"?'min="0" step="0.01"':""}
+ value="${esc(value??"")}">
+ </div>`;
+}
+
+function select(label,id,values,current){
+ return `
+ <div class="field">
+ <label for="${id}">${esc(label)}</label>
+ <select id="${id}">
+ ${values.map(v=>`
+ <option ${v===current?"selected":""}
+ value="${esc(v)}">${esc(v)}</option>
+ `).join("")}
+ </select>
+ </div>`;
+}
+
+function line(label,value){
+ return `<div class="summaryline">
+ <span>${esc(label)}</span>
+ <strong>${esc(value)}</strong>
+ </div>`;
+}
+
+function safePhoto(value){
+ const url=String(value||"").trim();
+
+ if(/^data:image\/(png|jpeg|webp|gif);base64,/i.test(url)){
+  return url;
+ }
+
+ try{
+  const p=new URL(url);
+  return p.protocol==="https:"?p.href:"";
+ }catch{
+  return "";
+ }
+}
+
+function image(b,index=0,large=false){
+ const source=safePhoto(b.photos[index]||b.photos[0]);
+
+ return `
+ <div class="h6-photo ${large?"h6-gallery-main":""}">
+ ${boatGraphic(b.paint)}
+ ${source?`
+ <img src="${esc(source)}"
+ alt="${esc(b.brand+" "+b.model)}"
+ referrerpolicy="no-referrer"
+ loading="lazy"
+ onerror="this.remove()">
+ `:""}
+ <div class="h6-top">
+ <span class="h6-chip">${esc(b.status)}</span>
+ <span class="h6-chip">${esc(b.stock)}</span>
+ </div>
+ </div>`;
+}
+
+function age(b){
+ if(!b.received)return b.age||0;
+
+ const dt=new Date(b.received+"T00:00:00");
+
+ if(!Number.isFinite(dt.getTime()))return 0;
+
+ return Math.max(
+  0,
+  Math.floor((Date.now()-dt.getTime())/86400000)
+ );
+}
+
+function totals(){
+ const active=boats.filter(b=>
+ !["Sold","Delivered"].includes(b.status));
+
+ const known=active.filter(b=>adjusted(b)!==null);
+
+ return `
+ <div class="grid stats">
+ ${stat(
+ "Available Units",
+ active.filter(b=>b.status==="Available").length,
+ "Current demo inventory"
+ )}
+ ${stat(
+ "Inventory Units",
+ active.length,
+ "Active inventory"
+ )}
+ ${manager()?stat(
+ "Known Inventory Cost",
+ shortCash(known.reduce((n,b)=>n+adjusted(b),0)),
+ `${known.length} units with cost entered`
+ ):stat(
+ "Manufacturer Brands",
+ [...new Set(active.map(b=>b.brand))].length,
+ "Inventory catalog"
+ )}
+ ${stat(
+ "Aged Inventory",
+ active.filter(b=>age(b)>=90).length,
+ "90+ days in stock"
+ )}
+ </div>`;
+}
+
+inventoryPage=function(){
+ return head(
+ "Inventory",
+ "Browse, inspect and manage your dealership inventory.",
+ `
+ <button onclick="go('import')">Spec Review</button>
+ ${manager()?`
+ <button onclick="H6.importer()">Import Inventory</button>
+ <button class="primary" onclick="H6.newUnit()">＋ Add Unit</button>
+ `:""}
+ `
+ )+
+ totals()+
+ `
+ <section class="glass filters h6-filters full">
+ <input id="invSearch"
+ oninput="filterInventory()"
+ placeholder="Search stock, model, HIN, color or location">
+
+ <select id="invBrand" onchange="filterInventory()">
+ <option value="">All manufacturers</option>
+ ${[...new Set(boats.map(b=>b.brand))]
+ .map(s=>`<option>${esc(s)}</option>`).join("")}
+ </select>
+
+ <select id="invStatus" onchange="filterInventory()">
+ <option value="">All statuses</option>
+ ${inventoryStatuses.map(s=>
+ `<option>${esc(s)}</option>`).join("")}
+ </select>
+
+ <select id="h6Source" onchange="filterInventory()">
+ <option value="">All records</option>
+ <option value="imported">Imported / Added</option>
+ <option value="demo">Sample boats</option>
+ </select>
+
+ <select id="h6View" onchange="filterInventory()">
+ <option value="gallery">Gallery View</option>
+ <option value="table">List View</option>
+ </select>
+ </section>
+
+ <div class="row full">
+ <small id="h6Count"></small>
+ ${manager()?`
+ <button class="small"
+ onclick="H6.exportData()">Export Backup</button>
+ `:""}
+ </div>
+
+ <div id="invGrid" class="inventory"></div>
+
+ <div class="notice">
+ Original sample units remain available for demonstration.
+ Imported units are stored locally in this browser.
+ Dealer costs are not obtained from public listings.
+ </div>`;
+};
+
+filterInventory=function(){
+ const q=(el("invSearch")?.value||"").toLowerCase();
+ const brand=el("invBrand")?.value||"";
+ const status=el("invStatus")?.value||"";
+ const source=el("h6Source")?.value||"";
+ const view=el("h6View")?.value||"gallery";
+
+ const list=boats.filter(b=>
+ [
+ b.brand,b.model,b.stock,b.hin,b.color,
+ b.location,b.engineSerial,b.trailerVin,b.year
+ ].join(" ").toLowerCase().includes(q)&&
+ (!brand||b.brand===brand)&&
+ (!status||b.status===status)&&
+ (!source||(source==="demo"?b.demo:!b.demo))
+ );
+
+ el("h6Count").textContent=list.length+" units found";
+
+ const container=el("invGrid");
+
+ if(view==="table"){
+  container.className="glass card full";
+
+  container.innerHTML=`
+  <div class="scroll">
+  <table>
+  <thead>
+  <tr>
+  <th>Stock</th>
+  <th>Unit</th>
+  <th>Location</th>
+  <th>Status</th>
+  <th>MSRP</th>
+  <th>Price</th>
+  ${manager()?"<th>Adjusted Cost</th><th>Gross</th>":""}
+  <th></th>
+  </tr>
+  </thead>
+  <tbody>
+  ${list.map(b=>{
+   const cost=adjusted(b);
+   return `
+   <tr>
+   <td>${esc(b.stock)}</td>
+   <td>${esc(b.year+" "+b.brand+" "+b.model)}</td>
+   <td>${esc(b.location)}</td>
+   <td>${esc(b.status)}</td>
+   <td>${b.msrp===null?"—":money(b.msrp)}</td>
+   <td>${b.price?money(b.price):"Not entered"}</td>
+   ${manager()?`
+   <td>${cost===null?"Not entered":money(cost)}</td>
+   <td>${cost===null||!b.price?"—":money(b.price-cost)}</td>
+   `:""}
+   <td>
+   <button onclick="H6.preview(${b.id})">Preview</button>
+   </td>
+   </tr>`;
+  }).join("")}
+  </tbody>
+  </table>
+  </div>`;
+
+  return;
+ }
+
+ container.className="inventory";
+
+ container.innerHTML=list.map(b=>`
+ <article class="glass boatcard">
+ ${image(b)}
+ <div class="boatbody">
+
+ <div class="row">
+ <small>${esc(b.condition)} · ${age(b)} days</small>
+ ${b.demo?'<span class="badge amber">Sample</span>':""}
+ </div>
+
+ <h2 style="margin-top:6px">
+ ${esc(b.year+" "+b.brand)}
+ </h2>
+
+ <h3>${esc(b.model)}</h3>
+
+ <p class="muted">${esc(b.color)}</p>
+ <small>${esc(b.location)}</small>
+
+ <div class="summaryline">
+ <span>MSRP</span>
+ <strong>${b.msrp===null?"Not entered":money(b.msrp)}</strong>
+ </div>
+
+ <div class="price">
+ ${b.price?shortCash(b.price):"Price pending"}
+ </div>
+
+ ${manager()&&adjusted(b)===null?
+ '<div class="h6-review">Dealer cost needed</div>':""}
+
+ <div class="h6-action">
+ <button onclick="H6.preview(${b.id})">Preview</button>
+
+ <button class="primary"
+ onclick="H6.build(${b.id})">
+ Build Deal
+ </button>
+ </div>
+
+ </div>
+ </article>
+ `).join("")||`
+ <div class="glass card">No matching inventory.</div>`;
+};
+
+openBoat=function(id){
+ preview(id);
+};
+
+function modal(html){
+ el("modalbody").classList.add("h6-wide");
+ el("modalbody").innerHTML=html;
+ el("modal").classList.add("show");
+}
+
+const originalCloseModal=closeModal;
+
+closeModal=function(){
+ el("modalbody").classList.remove("h6-wide");
+ originalCloseModal();
+};
+
+function preview(id,tab="Overview"){
+ const b=boats[id];
+ if(!b)return;
+
+ activeUnit=id;
+ activeTab=tab;
+
+ if(!manager()&&["Financials","Service","Edit"].includes(tab)){
+  activeTab="Overview";
+  tab="Overview";
+ }
+
+ const tabs=manager()
+ ?["Overview","Financials","Service","Media","Edit"]
+ :["Overview","Media"];
+
+ let content="";
+
+ if(tab==="Overview")content=overview(b);
+ if(tab==="Financials")content=financials(b);
+ if(tab==="Service")content=service(b);
+ if(tab==="Media")content=media(b);
+ if(tab==="Edit")content=editForm(b);
+
+ modal(`
+ <div class="row">
+ <div>
+ <small>${esc(b.stock)} · ${esc(b.location)}</small>
+ <h2>${esc(b.year+" "+b.brand+" "+b.model)}</h2>
+ </div>
+ <button onclick="closeModal()">✕</button>
+ </div>
+
+ <div class="h6-tabs">
+ ${tabs.map(t=>`
+ <button class="${tab===t?"selected":""}"
+ onclick="H6.preview(${id},'${t}')">${t}</button>
+ `).join("")}
+ </div>
+
+ ${content}
+
+ <div class="row h6-section">
+ <button onclick="closeModal()">Close</button>
+
+ <button class="primary" onclick="H6.build(${id})">
+ Build Deal →
+ </button>
+ </div>
+ `);
+
+ if(tab==="Financials"){
+  el("modalbody").querySelectorAll("input")
+  .forEach(input=>input.addEventListener("input",recalculate));
+  recalculate();
+ }
+}
+
+function overview(b){
+ return `
+ <div class="h6-grid">
+
+ <div>
+ ${image(b,0,true)}
+
+ <div class="h6-gallery">
+ ${b.photos.slice(0,6).map((p,i)=>`
+ <img src="${esc(safePhoto(p))}"
+ alt="Inventory photo ${i+1}"
+ onclick="H6.showPhoto(${b.id},${i})">
+ `).join("")}
+ </div>
+
+ <small>
+ ${b.photos.length?
+ `${b.photos.length} inventory photographs`:
+ "Illustrative graphic · No photography assigned"}
+ </small>
+ </div>
+
+ <div>
+ ${line("Stock number",b.stock)}
+ ${line("Condition",b.condition)}
+ ${line("Status",b.status)}
+ ${line("Location",b.location)}
+ ${line("Storage",b.storage||"Not entered")}
+ ${line("Days in inventory",String(age(b)))}
+ ${line("HIN",b.hin||"Not entered")}
+ ${line("Engine",b.engine||"Not entered")}
+ ${line("Engine serial",b.engineSerial||"Not entered")}
+ ${line("Trailer VIN",b.trailerVin||"Not entered")}
+ ${line("Factory order",b.orderNumber||"Not entered")}
+
+ <div class="h6-feature full">
+ <small>Advertised Price</small>
+ <strong>${b.price?money(b.price):"Not entered"}</strong>
+ <small>
+ MSRP: ${b.msrp===null?"Not entered":money(b.msrp)}
+ </small>
+ </div>
+
+ ${manager()?`
+ <button style="margin-top:12px"
+ onclick="H6.preview(${b.id},'Financials')">
+ Review Costs & MSRP
+ </button>
+ `:""}
+ </div>
+ </div>
+
+ <div class="h6-section">
+ <h3>Colors & Equipment</h3>
+ <p>${esc(b.color)}</p>
+
+ <div class="h6-grid full">
+ ${b.options.map(o=>`
+ <div class="listrow">
+ <span class="badge green">✓</span>
+ ${esc(o)}
+ </div>`).join("")||"<small>No equipment entered.</small>"}
+ </div>
+ </div>`;
+}
+
+const financialFields=[
+ ["invoice","Manufacturer invoice"],
+ ["freight","Freight"],
+ ["prep","Dealer preparation"],
+ ["rigging","Rigging"],
+ ["accessories","Dealer-installed accessories"],
+ ["other","Other inventory costs"],
+ ["credits","Manufacturer cost credits"],
+ ["minimum","Minimum authorized price"]
+];
+
+function financials(b){
+ return `
+ <span class="badge amber">MANAGEMENT · DEMO VIEW</span>
+
+ <div class="h6-grid full">
+ <div>
+
+ <h3>Retail Pricing</h3>
+
+ <div class="fields full">
+ ${input("Manufacturer MSRP","h6msrp",b.msrp,"number")}
+ ${input("Advertised price","h6price",b.price,"number")}
+ </div>
+
+ <div class="h6-section">
+ <h3>Dealer Cost Breakdown</h3>
+
+ <div class="fields">
+ ${financialFields.map(([key,label])=>
+ input(label,"h6f_"+key,b.financials[key],"number")
+ ).join("")}
+ </div>
+
+ <div class="notice">
+ Enter each cost once. Exclude freight, rigging or setup
+ already included in manufacturer invoice cost.
+ Credits are entered as positive amounts and subtracted.
+ </div>
+ </div>
+
+ <button class="primary full" onclick="H6.saveFinancials()">
+ Save Financial Changes
+ </button>
+
+ </div>
+
+ <div>
+ <div id="h6LiveTotals"></div>
+
+ <div class="notice">
+ Posted internal inventory service tickets are included
+ automatically. Pending charges are shown separately.
+ Do not enter the same expense in both service and manual costs.
+ </div>
+ </div>
+
+ </div>`;
+}
+
+function readFinancials(){
+ const source=boats[activeUnit];
+ const b=clone(source);
+
+ b.msrp=el("h6msrp").value===""?
+ null:num(el("h6msrp").value);
+
+ b.price=num(el("h6price").value);
+
+ financialFields.forEach(([key])=>{
+  const value=el("h6f_"+key).value;
+  b.financials[key]=key==="invoice"&&value===""?
+  null:num(value);
+ });
+
+ return b;
+}
+
+function recalculate(){
+ const b=readFinancials();
+ const cost=adjusted(b);
+ const gross=cost===null?null:round(b.price-cost);
+ const margin=gross!==null&&b.price>0?
+ (gross/b.price*100).toFixed(2)+"%":"—";
+
+ el("h6LiveTotals").innerHTML=`
+ <div class="h6-feature">
+ <small>Total Adjusted Dealer Cost</small>
+ <strong>${cost===null?"Invoice needed":money(cost)}</strong>
+ </div>
+
+ <div class="full">
+ ${line("Posted service charges",money(posted(b)))}
+ ${line("Pending service charges",money(pending(b)))}
+ ${line("Manufacturer credits",money(b.financials.credits))}
+ ${line("Advertised price",money(b.price))}
+ </div>
+
+ <div class="h6-feature full">
+ <small>Projected Unit Gross</small>
+ <strong class="${gross!==null&&gross<0?"h6-red":"h6-green"}">
+ ${gross===null||!b.price?"Not available":money(gross)}
+ </strong>
+ <small>Projected margin: ${margin}</small>
+ </div>
+
+ ${cost!==null&&b.price?
+ line(
+ "Gross after pending service",
+ money(gross-pending(b))
+ ):""}
+
+ ${b.price&&b.price<num(b.financials.minimum)?
+ '<div class="notice">Below minimum authorized price.</div>':""}
+ `;
+}
+
+function saveFinancials(){
+ if(!manager())return;
+
+ const inputs=el("modalbody").querySelectorAll("input");
+
+ for(const i of inputs){
+  if(!i.reportValidity())return;
+ }
+
+ const b=readFinancials();
+
+ if(adjusted(b)!==null&&adjusted(b)<0){
+  return toast("Review credits and costs before saving.");
+ }
+
+ boats[activeUnit]=b;
+ savedMessage("Inventory financials updated");
+
+ render();
+ preview(activeUnit,"Financials");
+}
+
+function service(b){
+ return `
+ <div class="h6-grid">
+ <div class="h6-stat">
+ <small>Posted Internal Charges</small>
+ <b>${money(posted(b))}</b>
+ </div>
+ <div class="h6-stat">
+ <small>Pending Internal Charges</small>
+ <b>${money(pending(b))}</b>
+ </div>
+ </div>
+
+ <div class="row full">
+ <h3>Inventory Service Ledger</h3>
+
+ <button class="primary" onclick="H6.ticketForm(-1)">
+ ＋ Add Service Ticket
+ </button>
+ </div>
+
+ <div class="scroll">
+ <table>
+ <thead>
+ <tr>
+ <th>Repair Order</th>
+ <th>Description</th>
+ <th>Billing Type</th>
+ <th>Status</th>
+ <th>Cost</th>
+ <th></th>
+ </tr>
+ </thead>
+ <tbody>
+
+ ${b.tickets.map((t,i)=>`
+ <tr>
+ <td>${esc(t.ro)}</td>
+ <td>${esc(t.description)}</td>
+ <td>${esc(t.type)}</td>
+ <td>${esc(t.status)}</td>
+ <td>${money(ticketCost(t))}</td>
+ <td>
+ <button class="small" onclick="H6.ticketForm(${i})">
+ Review
+ </button>
+ </td>
+ </tr>`).join("")}
+
+ </tbody>
+ </table>
+ </div>
+
+ ${!b.tickets.length?
+ '<div class="notice">No service tickets have been entered for this unit.</div>':""}
+
+ <div class="notice">
+ Only Internal Inventory tickets with Posted status
+ increase adjusted dealer cost. This is a local cost ledger,
+ not a live repair order or accounting system.
+ </div>`;
+}
+
+function ticketForm(index){
+ if(!manager())return;
+
+ const b=boats[activeUnit];
+
+ const t=index<0?{
+  ro:"",
+  description:"",
+  advisor:"",
+  technician:"",
+  labor:0,
+  parts:0,
+  sublet:0,
+  misc:0,
+  type:"Internal Inventory",
+  status:"Pending",
+  date:new Date().toISOString().slice(0,10),
+  notes:""
+ }:b.tickets[index];
+
+ modal(`
+ <div class="row">
+ <h2>${index<0?"Add":"Edit"} Service Ticket</h2>
+ <button onclick="H6.preview(${activeUnit},'Service')">✕</button>
+ </div>
+
+ <p class="muted">
+ ${esc(b.stock+" · "+b.brand+" "+b.model)}
+ </p>
+
+ <div class="h6-grid full">
+ ${input("Repair order number","roNumber",t.ro)}
+ ${input("Ticket date","roDate",t.date,"date")}
+ ${input("Description","roDescription",t.description)}
+ ${input("Service advisor","roAdvisor",t.advisor)}
+ ${input("Technician","roTech",t.technician)}
+ ${select("Billing classification","roType",serviceTypes,t.type)}
+ ${select("Posting status","roStatus",serviceStatuses,t.status)}
+ ${input("Labor cost","roLabor",t.labor,"number")}
+ ${input("Parts cost","roParts",t.parts,"number")}
+ ${input("Sublet cost","roSublet",t.sublet,"number")}
+ ${input("Miscellaneous cost","roMisc",t.misc,"number")}
+ </div>
+
+ <div class="field full">
+ <label>Notes</label>
+ <textarea id="roNotes">${esc(t.notes)}</textarea>
+ </div>
+
+ <div id="roTotal" class="h6-feature full"></div>
+
+ <div class="row full">
+ <button onclick="H6.preview(${activeUnit},'Service')">
+ Cancel
+ </button>
+
+ <button class="primary" onclick="H6.saveTicket(${index})">
+ Save Ticket
+ </button>
+ </div>
+ `);
+
+ function update(){
+  const total=["roLabor","roParts","roSublet","roMisc"]
+  .reduce((sum,id)=>sum+num(el(id).value),0);
+
+  el("roTotal").innerHTML=`
+  <small>Total Service Cost</small>
+  <strong>${money(total)}</strong>`;
+ }
+
+ ["roLabor","roParts","roSublet","roMisc"].forEach(id=>
+ el(id).addEventListener("input",update));
+
+ update();
+}
+
+function saveTicket(index){
+ if(!manager())return;
+
+ const b=boats[activeUnit];
+
+ for(const i of el("modalbody").querySelectorAll("input")){
+  if(!i.reportValidity())return;
+ }
+
+ const t={
+  ro:el("roNumber").value.trim(),
+  date:el("roDate").value,
+  description:el("roDescription").value.trim(),
+  advisor:el("roAdvisor").value,
+  technician:el("roTech").value,
+  type:el("roType").value,
+  status:el("roStatus").value,
+  labor:num(el("roLabor").value),
+  parts:num(el("roParts").value),
+  sublet:num(el("roSublet").value),
+  misc:num(el("roMisc").value),
+  notes:el("roNotes").value
+ };
+
+ if(!t.ro||!t.description){
+  return toast("Enter a repair order number and description.");
+ }
+
+ if(b.tickets.some((x,i)=>
+ i!==index&&x.ro.toLowerCase()===t.ro.toLowerCase())){
+  return toast("This repair order already exists on the unit.");
+ }
+
+ if(t.status==="Posted"&&
+ !confirm("Post this sample ticket to the unit ledger?")){
+  return;
+ }
+
+ if(index<0)b.tickets.push(t);
+ else b.tickets[index]=t;
+
+ savedMessage("Service ticket saved");
+
+ render();
+ preview(activeUnit,"Service");
+}
+
+function media(b){
+ return `
+ <div class="h6-photo h6-gallery-main" id="h6MainPhoto">
+ ${b.photos.length?
+ `<img src="${esc(safePhoto(
+ b.photos[photoIndex]||b.photos[0]
+ ))}" referrerpolicy="no-referrer"
+ alt="Inventory photograph">`:
+ boatGraphic(b.paint)}
+ </div>
+
+ <div class="h6-gallery">
+ ${b.photos.map((p,i)=>`
+ <div>
+ <img src="${esc(safePhoto(p))}"
+ referrerpolicy="no-referrer"
+ onclick="H6.showPhoto(${activeUnit},${i})"
+ alt="Photo ${i+1}">
+
+ ${manager()?`
+ <button class="small" onclick="H6.cover(${i})">
+ ${i===0?"Cover Photo":"Make Cover"}
+ </button>
+
+ <button class="small" onclick="H6.removePhoto(${i})">
+ Remove
+ </button>
+ `:""}
+ </div>`).join("")}
+ </div>
+
+ ${manager()?`
+ <div class="h6-section">
+
+ <h3>Add Inventory Photos</h3>
+
+ <input type="file"
+ id="h6Files"
+ multiple
+ accept="image/jpeg,image/png,image/webp">
+
+ <button class="primary full"
+ onclick="H6.uploadImages()">
+ Add Selected Photos
+ </button>
+
+ <div class="field full">
+ <label>Or paste public HTTPS image URLs, one per line</label>
+ <textarea id="h6Urls"
+ placeholder="https://example.com/boat-photo.jpg"></textarea>
+ </div>
+
+ <button class="full" onclick="H6.addUrls()">
+ Add Image URLs
+ </button>
+
+ <div class="notice">
+ Choose files directly from your computer or synchronized
+ OneDrive folders. Local photographs are resized for this
+ demo. Store only a few per boat because browser storage is limited.
+ HTTPS image URLs load from the original image host.
+ </div>
+
+ </div>
+ `:""}`;
+}
+
+function showPhoto(id,index){
+ photoIndex=index;
+ preview(id,"Media");
+}
+
+function cover(index){
+ if(!manager())return;
+
+ const b=boats[activeUnit];
+
+ const p=b.photos.splice(index,1)[0];
+
+ if(p)b.photos.unshift(p);
+
+ photoIndex=0;
+ savedMessage("Cover photo updated");
+
+ render();
+ preview(activeUnit,"Media");
+}
+
+function removePhoto(index){
+ if(!manager())return;
+
+ if(!confirm("Remove this photograph from the demo record?"))return;
+
+ boats[activeUnit].photos.splice(index,1);
+
+ photoIndex=0;
+ savedMessage("Photograph removed");
+
+ render();
+ preview(activeUnit,"Media");
+}
+
+function addUrls(){
+ if(!manager())return;
+
+ const b=boats[activeUnit];
+
+ const urls=el("h6Urls").value
+ .split(/\r?\n/)
+ .map(safePhoto)
+ .filter(Boolean);
+
+ if(!urls.length)return toast("Enter a valid HTTPS photograph URL.");
+
+ b.photos=[...new Set([...b.photos,...urls])];
+
+ savedMessage("Photograph URLs added");
+
+ render();
+ preview(activeUnit,"Media");
+}
+
+async function resize(file){
+ const img=await createImageBitmap(file);
+
+ const scale=Math.min(1,1000/Math.max(img.width,img.height));
+ const canvas=document.createElement("canvas");
+
+ canvas.width=Math.round(img.width*scale);
+ canvas.height=Math.round(img.height*scale);
+
+ canvas.getContext("2d").drawImage(
+ img,0,0,canvas.width,canvas.height
+ );
+
+ img.close();
+
+ return canvas.toDataURL("image/jpeg",.72);
+}
+
+async function uploadImages(){
+ if(!manager())return;
+
+ const id=activeUnit;
+ const b=boats[id];
+
+ const files=[...el("h6Files").files];
+
+ if(!files.length)return toast("Select photographs first.");
+
+ if(files.length>10){
+  return toast("Choose up to 10 photographs per batch.");
+ }
+
+ const originals=[...b.photos];
+ const added=[];
+
+ for(const file of files){
+  try{
+   const image=await resize(file);
+   added.push(image);
+  }catch(e){}
+ }
+
+ if(!added.length){
+  return toast("Could not load those images. Try JPG or PNG.");
+ }
+
+ b.photos=[...b.photos,...added];
+
+ if(!persistInventory()){
+  b.photos=originals;
+  return;
+ }
+
+ photoIndex=0;
+ render();
+ preview(id,"Media");
+ toast(added.length+" photographs saved locally");
+}
+
+function editForm(b){
+ return `
+ <div class="h6-grid">
+
+ ${input("Stock number","h6stock",b.stock)}
+ ${input("Manufacturer","h6brand",b.brand)}
+ ${input("Model year","h6year",b.year,"number")}
+ ${input("Model","h6model",b.model)}
+
+ ${select(
+ "Condition","h6condition",
+ ["New","Pre-Owned","Consignment"],b.condition
+ )}
+
+ ${select(
+ "Status","h6status",
+ inventoryStatuses,b.status
+ )}
+
+ ${input("Dealership location","h6location",b.location)}
+ ${input("Storage location","h6storage",b.storage)}
+ ${input("Date received","h6received",b.received,"date")}
+ ${input("HIN","h6hin",b.hin)}
+ ${input("Engine","h6engine",b.engine)}
+ ${input("Engine serial","h6engineSerial",b.engineSerial)}
+ ${input("Trailer VIN","h6trailerVin",b.trailerVin)}
+ ${input("Factory order","h6orderNumber",b.orderNumber)}
+ ${input("Colors","h6color",b.color)}
+ ${input("Website listing URL","h6website",b.website)}
+
+ </div>
+
+ <div class="field full">
+ <label>Factory options — one per line</label>
+ <textarea id="h6options" class="h6-large">
+${esc(b.options.join("\n"))}</textarea>
+ </div>
+
+ <button class="primary full" onclick="H6.saveUnit()">
+ Save Inventory Unit
+ </button>`;
+}
+
+function newUnit(){
+ if(!manager())return;
+
+ activeUnit=-1;
+
+ const b=normalize({
+  stock:"",
+  brand:"Malibu",
+  model:"",
+  year:2027,
+  demo:false,
+  price:0
+ },boats.length);
+
+ modal(`
+ <div class="row">
+ <h2>Add Inventory Unit</h2>
+ <button onclick="closeModal()">✕</button>
+ </div>
+ <div class="full">${editForm(b)}</div>`);
+}
+
+function saveUnit(){
+ if(!manager())return;
+
+ const keys=[
+ "stock","brand","year","model","condition","status",
+ "location","storage","received","hin","engine",
+ "engineSerial","trailerVin","orderNumber","color","website"
+ ];
+
+ const b=activeUnit<0?
+ normalize({demo:false},boats.length):
+ clone(boats[activeUnit]);
+
+ keys.forEach(k=>b[k]=el("h6"+k).value.trim());
+
+ b.stock=b.stock.toUpperCase();
+ b.year=Number(b.year);
+
+ if(!b.stock||!b.brand||!b.model||
+ !Number.isInteger(b.year)||b.year<1900||b.year>2100){
+  return toast("Enter stock number, manufacturer, model and valid year.");
+ }
+
+ if(boats.some(x=>
+ x.id!==activeUnit&&
+ x.stock.toUpperCase()===b.stock)){
+  return toast("Stock number already exists.");
+ }
+
+ b.options=el("h6options").value
+ .split(/\r?\n/)
+ .map(x=>x.trim())
+ .filter(Boolean);
+
+ if(activeUnit<0){
+  b.id=boats.length;
+  boats.push(b);
+  activeUnit=b.id;
+ }else{
+  boats[activeUnit]=b;
+ }
+
+ savedMessage("Inventory record saved");
+ render();
+ preview(activeUnit,"Overview");
+}
+
+function importer(){
+ if(!manager())return;
+
+ modal(`
+ <div class="row">
+ <h2>Import Inventory</h2>
+ <button onclick="closeModal()">✕</button>
+ </div>
+
+ <p class="muted">
+ Bring inventory directly into HELM from your computer.
+ </p>
+
+ <div class="h6-section">
+ <h3>Option 1 — Choose a CSV or JSON file</h3>
+ <input type="file" id="h6Import"
+ accept=".csv,.tsv,.json,.txt">
+ </div>
+
+ <div class="h6-section">
+ <h3>Option 2 — Paste from Excel</h3>
+
+ <p class="muted">
+ Include your column headings and inventory rows.
+ </p>
+
+ <textarea id="h6Paste" class="h6-large"
+ placeholder="Stock,Year,Make,Model,MSRP,Price"></textarea>
+ </div>
+
+ <div class="notice">
+ Required: Stock, Year, Make, Model.
+ Optional: MSRP, Price, HIN, Color, Location,
+ Condition, Status, PhotoURL, Website, Cost.
+ Multiple photo URLs can be separated with a vertical bar.
+ Existing matching stock numbers are skipped for safety.
+ </div>
+
+ <div class="actions full">
+ <button onclick="H6.template()">Download CSV Template</button>
+ <button class="primary" onclick="H6.reviewImport()">
+ Review Inventory
+ </button>
+ </div>
+
+ <div id="h6Results" class="full"></div>
+ `);
+}
+
+function parseTable(text){
+ const separator=text.split(/\r?\n/)[0].includes("\t")?
+ "\t":",";
+
+ let rows=[],row=[],cell="",quoted=false;
+
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+
+  if(c==='"'){
+   if(quoted&&text[i+1]==='"'){
+    cell+='"';
+    i++;
+   }else quoted=!quoted;
+  }else if(c===separator&&!quoted){
+   row.push(cell);
+   cell="";
+  }else if((c==="\n"||c==="\r")&&!quoted){
+   if(c==="\r"&&text[i+1]==="\n")i++;
+   row.push(cell);
+   if(row.some(x=>x.trim()))rows.push(row);
+   row=[];
+   cell="";
+  }else{
+   cell+=c;
+  }
+ }
+
+ if(quoted)throw Error("Unclosed quotation mark in inventory file.");
+
+ row.push(cell);
+
+ if(row.some(x=>x.trim()))rows.push(row);
+
+ const headers=rows.shift()||[];
+
+ return rows.map(r=>Object.fromEntries(
+  headers.map((h,i)=>[h.trim(),r[i]??""])
+ ));
+}
+
+let staged=[];
+
+function cleanRecord(record){
+ const obj={};
+
+ Object.entries(record).forEach(([k,v])=>{
+  obj[k.toLowerCase().replace(/[^a-z0-9]/g,"")]=v;
+ });
+
+ const get=(...keys)=>{
+  for(const k of keys){
+   if(obj[k]!==undefined&&obj[k]!==null&&obj[k]!==""){
+    return obj[k];
+   }
+  }
+  return "";
+ };
+
+ const rawPhotos=get("photourl","imageurl","images","photos");
+
+ const photos=(Array.isArray(rawPhotos)?
+ rawPhotos:String(rawPhotos).split("|"))
+ .map(safePhoto).filter(Boolean);
+
+ const rawCost=get("cost","dealercost","invoice");
+ const rawMsrp=get("msrp","retailprice");
+ const rawPrice=get("price","advertisedprice","saleprice");
+
+ const status=get("status","inventorystatus");
+
+ const b={
+  stock:String(get("stock","stocknumber","stockno"))
+  .trim().toUpperCase(),
+  year:Number(get("year","modelyear")),
+  brand:String(get("make","brand","manufacturer")).trim(),
+  model:String(get("model")).trim(),
+  color:String(get("color","colors","exteriorcolor")),
+  location:String(get("location","dealership")),
+  condition:String(get("condition"))||"New",
+  status:inventoryStatuses.includes(status)?
+  status:"Received",
+  hin:String(get("hin","hullid")),
+  website:String(get("website","listingurl","url")),
+  msrp:rawMsrp===""?null:num(rawMsrp),
+  price:rawPrice===""?0:num(rawPrice),
+  photos,
+  demo:false,
+  financials:{
+   ...defaultFinancials(),
+   invoice:rawCost===""?null:num(rawCost)
+  }
+ };
+
+ for(const v of [rawCost,rawMsrp,rawPrice]){
+  if(v!==""&&
+   (!Number.isFinite(Number(String(v).replace(/[$,\s]/g,"")))||
+   num(v)<0)){
+   throw Error("Invalid financial amount");
+  }
+ }
+
+ return b;
+}
+
+async function reviewImport(){
+ if(!manager())return;
+
+ staged=[];
+
+ const file=el("h6Import").files[0];
+
+ const text=(file?
+ await file.text():
+ el("h6Paste").value)
+ .trim()
+ .replace(/^\uFEFF/,"");
+
+ if(!text)return toast("Select a file or paste inventory rows.");
+
+ try{
+  const records=text.startsWith("[")?
+  JSON.parse(text):parseTable(text);
+
+  if(!Array.isArray(records))throw Error("Expected inventory rows.");
+
+  const seen=new Set(boats.map(b=>b.stock.toUpperCase()));
+
+  const skipped=[];
+
+  records.forEach((r,i)=>{
+   try{
+    const b=cleanRecord(r);
+
+    if(!b.stock||!b.brand||!b.model||
+    !Number.isInteger(b.year)||
+    b.year<1900||b.year>2100){
+     throw Error("Missing or invalid required information");
+    }
+
+    if(seen.has(b.stock)){
+     throw Error("Duplicate stock "+b.stock);
+    }
+
+    seen.add(b.stock);
+    staged.push(b);
+
+   }catch(e){
+    skipped.push("Row "+(i+1)+": "+e.message);
+   }
+  });
+
+  el("h6Results").innerHTML=`
+  <h3>${staged.length} units ready · ${skipped.length} skipped</h3>
+
+  <div class="scroll">
+  <table>
+  <thead>
+  <tr><th>Stock</th><th>Model</th><th>MSRP</th>
+  <th>Price</th><th>Photos</th></tr>
+  </thead>
+  <tbody>
+
+  ${staged.map(b=>`
+  <tr>
+  <td>${esc(b.stock)}</td>
+  <td>${esc(b.year+" "+b.brand+" "+b.model)}</td>
+  <td>${b.msrp===null?"—":money(b.msrp)}</td>
+  <td>${b.price?money(b.price):"—"}</td>
+  <td>${b.photos.length}</td>
+  </tr>
+  `).join("")}
+
+  </tbody>
+  </table>
+  </div>
+
+  ${skipped.length?`
+  <div class="notice">
+  ${skipped.map(esc).join("<br>")}
+  </div>`:""}
+
+  ${staged.length?`
+  <button class="primary full" onclick="H6.commitImport()">
+  Import ${staged.length} Units
+  </button>`:""}
+  `;
+
+ }catch(e){
+  toast("Import error: "+e.message);
+ }
+}
+
+function commitImport(){
+ if(!manager()||!staged.length)return;
+
+ const count=staged.length;
+ const initial=boats.length;
+
+ staged.forEach(b=>boats.push(normalize(b,boats.length)));
+
+ if(!persistInventory()){
+  boats.splice(initial);
+  return;
+ }
+
+ staged=[];
+ closeModal();
+ go("inventory");
+
+ toast(count+" inventory records imported");
+}
+
+function download(filename,text,type){
+ const url=URL.createObjectURL(new Blob(
+ [text],{type}
+ ));
+
+ const a=document.createElement("a");
+ a.href=url;
+ a.download=filename;
+ a.click();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function template(){
+ download(
+ "HELM-Inventory-Template.csv",
+ "Stock,Year,Make,Model,MSRP,Price,HIN,Color,Location,Condition,Status,PhotoURL,Website,Cost\r\n",
+ "text/csv;charset=utf-8"
+ );
+}
+
+function exportData(){
+ if(!manager())return;
+
+ download(
+ "HELM-Inventory-Backup.json",
+ JSON.stringify(boats,null,2),
+ "application/json"
+ );
+
+ toast("Inventory snapshot downloaded. Keep it private.");
+}
+
+function build(id){
+ const b=boats[id];
+
+ if(!b.price){
+  return toast("Enter an advertised price before quoting.");
+ }
+
+ if(["Sold","Delivered"].includes(b.status)){
+  return toast("This unit is no longer available.");
+ }
+
+ if(b.status!=="Available"){
+  if(!confirm("Unit status is "+b.status+
+  ". Continue with a non-binding quote only?"))return;
+ }
+
+ closeModal();
+ startDeal(id);
+}
+
+const originalUpdateDeal=updateDeal;
+
+updateDeal=function(){
+ originalUpdateDeal();
+
+ if(!el("dealSummary"))return;
+
+ const b=boats[deal.boat];
+
+ if(!b)return;
+
+ const notices=el("dealSummary")
+ .querySelectorAll(".notice");
+
+ notices.forEach(n=>{
+  if(n.textContent.includes("Illustrative internal gross estimate")){
+   n.remove();
+  }
+ });
+
+ if(!manager())return;
+
+ const cost=adjusted(b);
+
+ const reductions=dealReductionTotal();
+
+ const adjustedSelling=deal.price-reductions;
+
+ const margin=cost!==null&&adjustedSelling>0?
+ ((adjustedSelling-cost)/adjustedSelling*100).toFixed(2)+"%":
+ "—";
+
+ el("dealSummary").insertAdjacentHTML("beforeend",`
+ <div class="h6-feature full">
+ <span class="badge amber">MANAGEMENT ONLY · DEMO</span>
+ <h3 style="margin-top:10px">Unit Profitability</h3>
+
+ ${line("Adjusted selling price",money(adjustedSelling))}
+ ${line("Posted service charges",money(posted(b)))}
+ ${line("Pending service charges",money(pending(b)))}
+
+ ${line("Adjusted inventory cost",
+ cost===null?"Cost needed":money(cost))}
+
+ ${line("Estimated gross",
+ cost===null?"Unavailable":money(adjustedSelling-cost))}
+
+ ${line("Estimated margin",margin)}
+
+ ${b.financials.minimum&&
+ adjustedSelling<b.financials.minimum?
+ '<div class="notice">Below minimum authorized price. Manager review recommended.</div>':""}
+
+ <small>
+ Excludes trade adjustment, financing income,
+ additional deal costs and manufacturer rebate reimbursement.
+ </small>
+
+ <button class="small full"
+ onclick="H6.preview(${b.id},'Financials')">
+ Review Unit Cost
+ </button>
+ </div>
+ `);
+};
+
+/* Connect the prior version's discount inputs
+   without rebuilding the fields on each keystroke. */
+
+document.addEventListener("input",event=>{
+ if(event.target.closest("[data-discount-row]")){
+  updateDeal();
+ }
+});
+
+document.addEventListener("click",event=>{
+ const button=event.target.closest(".remove-discount");
+
+ if(button){
+  removeDiscount(button);
+ }
+});
+
+window.H6={
+ preview,
+ newUnit,
+ saveUnit,
+ saveFinancials,
+ ticketForm,
+ saveTicket,
+ showPhoto,
+ cover,
+ removePhoto,
+ uploadImages,
+ addUrls,
+ importer,
+ reviewImport,
+ commitImport,
+ template,
+ exportData,
+ build
+};
+
+const footer=document.querySelector(".sidebarbottom");
+
+if(footer){
+ footer.innerHTML=`
+ <small>HELM v0.6</small><br>
+ <small>Inventory Development Build</small>`;
+}
+
+render();
+
+})();
+</script>
+
+<!-- End HELM v0.6 Inventory Upgrade -->
+
+
+</body>
+</html>
